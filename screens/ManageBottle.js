@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, ScrollView } from "react-native";
 import { useLayoutEffect, useState } from "react";
 import IconButton from "../UI/IconButton";
 import { GlobalStyles } from "../constants/styles";
@@ -56,7 +56,10 @@ function ManageBottle({ route, navigation }) {
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.containerContent}
+    >
       <BottleForm
         selectedBottle={getBottle.data}
         onCancel={() => navigation.goBack()}
@@ -73,7 +76,7 @@ function ManageBottle({ route, navigation }) {
           />
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -82,8 +85,11 @@ export default ManageBottle;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
     backgroundColor: GlobalStyles.colors.bg,
+  },
+  containerContent: {
+    padding: 24,
+    flexGrow: 1,
   },
   deleteContainer: {
     marginTop: 16,

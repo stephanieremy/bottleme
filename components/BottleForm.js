@@ -14,6 +14,30 @@ const WINE_TYPES = [
   { label: "Liquoreux", value: "SWEET" },
 ];
 
+const WINE_REGIONS = [
+  { label: "Bordeaux Rive Gauche", value: "BORDEAUX_LEFT_BANK" },
+  { label: "Bordeaux Rive Droite", value: "BORDEAUX_RIGHT_BANK" },
+  { label: "Bordeaux Sauternes", value: "BORDEAUX_SAUTERNES" },
+  { label: "Bourgogne Côte de Nuits", value: "BURGUNDY_COTE_DE_NUITS" },
+  { label: "Bourgogne Côte de Beaune", value: "BURGUNDY_COTE_DE_BEAUNE" },
+  { label: "Bourgogne Blanc", value: "BURGUNDY_WHITE" },
+  { label: "Beaujolais", value: "BURGUNDY_BEAUJOLAIS" },
+  { label: "Champagne", value: "CHAMPAGNE" },
+  { label: "Alsace", value: "ALSACE" },
+  { label: "Rhône Nord", value: "RHONE_NORTH" },
+  { label: "Rhône Sud", value: "RHONE_SOUTH" },
+  { label: "Loire Blanc", value: "LOIRE_WHITE" },
+  { label: "Loire Rouge", value: "LOIRE_RED" },
+  { label: "Languedoc-Roussillon", value: "LANGUEDOC_ROUSSILLON" },
+  { label: "Jura", value: "JURA" },
+  { label: "Rioja", value: "RIOJA" },
+  { label: "Ribera del Duero", value: "RIBERA_DEL_DUERO" },
+  { label: "Barolo", value: "BAROLO" },
+  { label: "Barbaresco", value: "BARBARESCO" },
+  { label: "Toscane", value: "TUSCANY" },
+  { label: "Autre", value: "OTHER" },
+];
+
 const VINTAGE_OPTIONS = Array.from(
   { length: new Date().getFullYear() - 1900 + 1 },
   (_, i) => new Date().getFullYear() - i,
@@ -23,7 +47,7 @@ function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
   const [inputs, setInputs] = useState({
     name: selectedBottle?.name ?? "",
     appellation: selectedBottle?.appellation ?? "",
-    region: selectedBottle?.region ?? "",
+    customRegion: "",
     quantity: selectedBottle?.quantity?.toString() ?? "",
     price: selectedBottle?.price?.toString() ?? "",
     score: selectedBottle?.score?.toString() ?? "",
@@ -34,7 +58,7 @@ function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
   const [vintage, setVintage] = useState(
     selectedBottle?.vintage?.toString() ?? null,
   );
-
+  const [region, setRegion] = useState(selectedBottle?.region ?? null);
   const [errors, setErrors] = useState({});
 
   function inputChangeHandler(field, value) {
@@ -42,8 +66,15 @@ function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
     setErrors((current) => ({ ...current, [field]: false }));
   }
 
+  function regionSelectHandler(value) {
+    setRegion(value);
+    setErrors((current) => ({ ...current, region: false }));
+    if (value !== "OTHER") {
+      setInputs((current) => ({ ...current, customRegion: "" }));
+    }
+  }
+
   function submitBottle() {
-    console.log("submitBottle called", inputs, type, vintage);
     const newErrors = {
       name: inputs.name.trim().length === 0,
       appellation: inputs.appellation.trim().length === 0,
@@ -56,10 +87,15 @@ function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
       return;
     }
 
+    const resolvedRegion =
+      region === "OTHER" ? inputs.customRegion.trim() || null : region;
+
     onSubmit({
       name: inputs.name,
       appellation: inputs.appellation,
-      region: inputs.region,
+      region: region === "OTHER" ? "OTHER" : region,
+      customRegion:
+        region === "OTHER" ? inputs.customRegion.trim() || null : null,
       quantity: inputs.quantity ? parseInt(inputs.quantity) : null,
       price: inputs.price ? parseFloat(inputs.price) : null,
       score: inputs.score ? parseInt(inputs.score) : null,
@@ -115,14 +151,24 @@ function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
         }}
       />
 
-      <Input
+      <Select
         label="Région"
-        inputProps={{
-          value: inputs.region,
-          onChangeText: (val) => inputChangeHandler("region", val),
-          placeholder: "ex: Bordeaux",
-        }}
+        placeholder="Choisir une région"
+        value={region}
+        options={WINE_REGIONS}
+        onSelect={regionSelectHandler}
       />
+
+      {region === "OTHER" && (
+        <Input
+          label="Région personnalisée"
+          inputProps={{
+            value: inputs.customRegion,
+            onChangeText: (val) => inputChangeHandler("customRegion", val),
+            placeholder: "ex: Priorat",
+          }}
+        />
+      )}
 
       <Input
         label="Quantité"

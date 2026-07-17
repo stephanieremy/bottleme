@@ -6,6 +6,7 @@ export interface Bottle {
   type: string;
   creationDate: Date;
   region?: string;
+  customRegion?: string;
   quantity?: number;
   price?: number;
   score?: number;

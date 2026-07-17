@@ -1,5 +1,6 @@
 export interface Bottle {
   id: string;
+  name: string;
   appellation: string;
   vintage: number;
   type: string;

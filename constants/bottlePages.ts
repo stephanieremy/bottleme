@@ -1,5 +1,6 @@
-export enum BottlePages {
-  AllBottles = "AllBottles",
-  ManageBottle = "ManageBottle",
-  RecentBottles = "RecentBottles",
-}
+export const BottlePages = {
+  Accueil: "Accueil",
+  Cave: "Cave",
+  ManageBottle: "ManageBottle",
+  Add: "Add",
+} as const;

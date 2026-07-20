@@ -1,3 +1,4 @@
+import "./global.css";
 import { StatusBar } from "expo-status-bar";
 import { TouchableOpacity } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
@@ -57,7 +58,7 @@ function BottlesOverview() {
         name={BottlePages.Accueil}
         component={HomeScreen}
         options={{
-          headerShown: false, // HomeScreen a son propre en-tête sombre
+          headerShown: false,
           tabBarLabel: "Accueil",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home-outline" color={color} size={size} />
@@ -66,7 +67,7 @@ function BottlesOverview() {
       />
       <BottomTabs.Screen
         name={BottlePages.Add}
-        component={HomeScreen} // dummy, jamais affiché
+        component={HomeScreen}
         options={({ navigation }) => ({
           tabBarLabel: () => null,
           tabBarButton: () => (

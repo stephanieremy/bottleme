@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  StyleSheet,
   Image,
   TouchableOpacity,
   ActivityIndicator,
@@ -75,30 +74,37 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.screenContent}
+      className="flex-1 bg-homeBg"
+      contentContainerStyle={{ flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
     >
       {/* ── En-tête sombre ── */}
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <View style={styles.headerTop}>
+      <View
+        className="bg-homeBg px-5 pb-5"
+        style={{ paddingTop: insets.top + 8 }}
+      >
+        <View className="flex-row justify-between items-center mb-4">
           <Image
             source={require("../assets/icon.png")}
-            style={styles.logoImage}
+            className="w-[2.125rem] h-[2.125rem] rounded-full"
           />
-          <View style={styles.headerActions}>
+          <View className="flex-row items-center gap-3">
             <Ionicons
               name="notifications-outline"
               size={22}
               color="rgba(255,255,255,0.55)"
             />
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>SR</Text>
+            <View className="w-[1.875rem] h-[1.875rem] rounded-full bg-gold items-center justify-center">
+              <Text className="text-white font-[DMSans] text-[0.6875rem]">
+                SR
+              </Text>
             </View>
           </View>
         </View>
 
-        <Text style={styles.greeting}>Bonjour, Stéphanie</Text>
+        <Text className="text-white font-[CormorantGaramond] text-[1.75rem] mb-[1.125rem]">
+          Bonjour, Stéphanie
+        </Text>
 
         {isLoading ? (
           <ActivityIndicator
@@ -107,104 +113,133 @@ export default function HomeScreen() {
             style={{ marginTop: 20 }}
           />
         ) : (
-          <View style={styles.statsRow}>
-            <View style={styles.statCard}>
-              <Text style={[styles.statValue, { color: "#C4522A" }]}>
+          <View className="flex-row gap-2">
+            <View className="flex-1 bg-white/[0.07] rounded-xl py-3 px-2 items-center">
+              <Text className="font-[CormorantGaramondSemiBold] text-2xl leading-[1.75rem] text-terracotta">
                 {stats.total}
               </Text>
-              <Text style={styles.statLabel}>bouteilles</Text>
+              <Text className="text-white/40 font-[DMSans] text-[0.625rem] mt-[0.1875rem]">
+                bouteilles
+              </Text>
             </View>
-            <View style={styles.statCard}>
-              <Text style={[styles.statValue, { color: "#A67C2E" }]}>
+            <View className="flex-1 bg-white/[0.07] rounded-xl py-3 px-2 items-center">
+              <Text className="font-[CormorantGaramondSemiBold] text-2xl leading-[1.75rem] text-gold">
                 {stats.appellations}
               </Text>
-              <Text style={styles.statLabel}>appellations</Text>
+              <Text className="text-white/40 font-[DMSans] text-[0.625rem] mt-[0.1875rem]">
+                appellations
+              </Text>
             </View>
-            <View style={styles.statCard}>
-              <Text style={[styles.statValue, { color: "#3D7A58" }]}>
+            <View className="flex-1 bg-white/[0.07] rounded-xl py-3 px-2 items-center">
+              <Text className="font-[CormorantGaramondSemiBold] text-2xl leading-[1.75rem] text-sage">
                 {stats.regions}
               </Text>
-              <Text style={styles.statLabel}>régions</Text>
+              <Text className="text-white/40 font-[DMSans] text-[0.625rem] mt-[0.1875rem]">
+                régions
+              </Text>
             </View>
           </View>
         )}
       </View>
 
       {/* ── Zone claire ── */}
-      <View style={styles.content}>
+      <View className="bg-homeContent rounded-t-[1.375rem] pt-[1.125rem] px-4 pb-8 flex-grow">
         {/* Types de vin */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Types de vin</Text>
+        <View className="mb-[1.375rem]">
+          <View className="flex-row justify-between items-center mb-[0.625rem]">
+            <Text className="font-[DMSansMedium] text-sm text-homeInk">
+              Types de vin
+            </Text>
             <TouchableOpacity onPress={goToCave}>
-              <Text style={styles.seeAll}>Voir tout</Text>
+              <Text className="font-[DMSans] text-xs text-terracotta">
+                Voir tout
+              </Text>
             </TouchableOpacity>
           </View>
-          <View style={styles.typeGrid}>
+          <View className="flex-row flex-wrap gap-[0.4375rem]">
             {(
               Object.entries(WINE_TYPE_CONFIG) as [
                 Bottle["type"],
                 (typeof WINE_TYPE_CONFIG)[Bottle["type"]],
               ][]
             ).map(([type, config]) => (
-              <View key={type} style={styles.typeCard}>
+              <View
+                key={type}
+                className="w-[30.5%] bg-white rounded-[0.625rem] py-[0.5625rem] px-[0.375rem] items-center border-[0.03125rem] border-homeBorder"
+              >
                 <View
+                  className="w-[1.125rem] h-[1.125rem] rounded-full mb-[0.3125rem]"
                   style={[
-                    styles.typeDot,
                     { backgroundColor: config.color },
                     config.borderColor
                       ? { borderWidth: 1, borderColor: config.borderColor }
                       : undefined,
                   ]}
                 />
-                <Text style={styles.typeLabel}>{config.label}</Text>
-                <Text style={styles.typeCount}>{typeCounts[type] ?? 0}</Text>
+                <Text className="font-[DMSans] text-[0.625rem] text-homeInk text-center leading-[0.875rem]">
+                  {config.label}
+                </Text>
+                <Text className="font-[DMSans] text-[0.625rem] text-homeMuted mt-[0.125rem]">
+                  {typeCounts[type] ?? 0}
+                </Text>
               </View>
             ))}
           </View>
         </View>
 
         {/* Ajouts récents */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Ajouts récents</Text>
+        <View className="mb-[1.375rem]">
+          <View className="flex-row justify-between items-center mb-[0.625rem]">
+            <Text className="font-[DMSansMedium] text-sm text-homeInk">
+              Ajouts récents
+            </Text>
             <TouchableOpacity onPress={goToCave}>
-              <Text style={styles.seeAll}>Voir tout</Text>
+              <Text className="font-[DMSans] text-xs text-terracotta">
+                Voir tout
+              </Text>
             </TouchableOpacity>
           </View>
 
           {!isLoading && recentBottles.length === 0 ? (
-            <Text style={styles.emptyText}>
+            <Text className="font-[DMSans] text-[0.8125rem] text-homeMuted text-center mt-4 italic leading-5">
               Votre cave est vide — ajoutez votre première bouteille.
             </Text>
           ) : (
             recentBottles.map((bottle) => (
               <TouchableOpacity
                 key={bottle.id}
-                style={styles.bottleCard}
+                className="flex-row items-center bg-white rounded-xl mb-2 overflow-hidden border-[0.03125rem] border-homeBorder"
                 onPress={() => goToBottle(bottle.id)}
                 activeOpacity={0.75}
               >
                 <View
-                  style={[
-                    styles.bottleTypeBar,
-                    {
-                      backgroundColor:
-                        WINE_TYPE_CONFIG[bottle.type]?.color ?? "#C4522A",
-                    },
-                  ]}
+                  className="w-1 self-stretch"
+                  style={{
+                    backgroundColor:
+                      WINE_TYPE_CONFIG[bottle.type]?.color ?? "#C4522A",
+                  }}
                 />
-                <View style={styles.bottleInfo}>
-                  <Text style={styles.bottleName} numberOfLines={1}>
-                    {bottle.appellation || bottle.name}
-                  </Text>
-                  <Text style={styles.bottleProducer} numberOfLines={1}>
+                <View className="flex-1 py-3 px-3">
+                  <Text
+                    className="font-[CormorantGaramond] text-[0.9375rem] text-homeInk mb-[0.125rem]"
+                    numberOfLines={1}
+                  >
                     {bottle.name}
                   </Text>
+                  <Text
+                    className="font-[DMSans] text-[0.6875rem] text-homeMuted"
+                    numberOfLines={1}
+                  >
+                    {bottle.appellation}
+                  </Text>
                 </View>
-                <View style={styles.bottleRight}>
-                  <Text style={styles.bottleVintage}>{bottle.vintage}</Text>
-                  <Text style={styles.bottleQty}>×{bottle.quantity ?? 1}</Text>
+                <View className="pr-[0.875rem] items-end gap-1">
+                  <Text className="font-[CormorantGaramond] text-base text-gold">
+                    {bottle.vintage}
+                  </Text>
+                  <Text className="font-[DMSans] text-[0.6875rem] text-homeMuted">
+                    ×{bottle.quantity ?? 1}
+                  </Text>
                 </View>
               </TouchableOpacity>
             ))
@@ -214,147 +249,3 @@ export default function HomeScreen() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#1A0C06" },
-  screenContent: { flexGrow: 1 },
-
-  header: {
-    backgroundColor: "#1A0C06",
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  headerTop: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  logoRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  logoImage: { width: 34, height: 34, borderRadius: 17 },
-  appName: {
-    color: "white",
-    fontFamily: "CormorantGaramond",
-    fontSize: 22,
-    letterSpacing: 0.4,
-  },
-  headerActions: { flexDirection: "row", alignItems: "center", gap: 12 },
-  avatar: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: "#A67C2E",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarText: { color: "white", fontFamily: "DMSans", fontSize: 11 },
-
-  greeting: {
-    color: "white",
-    fontFamily: "CormorantGaramond",
-    fontSize: 28,
-    marginBottom: 18,
-  },
-  statsRow: { flexDirection: "row", gap: 8 },
-  statCard: {
-    flex: 1,
-    backgroundColor: "rgba(255,255,255,0.07)",
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    alignItems: "center",
-  },
-  statValue: {
-    fontFamily: "CormorantGaramondSemiBold",
-    fontSize: 24,
-    lineHeight: 28,
-  },
-  statLabel: {
-    color: "rgba(255,255,255,0.4)",
-    fontFamily: "DMSans",
-    fontSize: 10,
-    marginTop: 3,
-  },
-
-  content: {
-    backgroundColor: "#FAF7F2",
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingTop: 18,
-    paddingHorizontal: 16,
-    paddingBottom: 32,
-    flexGrow: 1,
-  },
-  section: { marginBottom: 22 },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  sectionTitle: { fontFamily: "DMSansMedium", fontSize: 14, color: "#2C1810" },
-  seeAll: { fontFamily: "DMSans", fontSize: 12, color: "#C4522A" },
-
-  typeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
-  typeCard: {
-    width: "30.5%",
-    backgroundColor: "white",
-    borderRadius: 10,
-    paddingVertical: 9,
-    paddingHorizontal: 6,
-    alignItems: "center",
-    borderWidth: 0.5,
-    borderColor: "#EDE8E1",
-  },
-  typeDot: { width: 18, height: 18, borderRadius: 9, marginBottom: 5 },
-  typeLabel: {
-    fontFamily: "DMSans",
-    fontSize: 10,
-    color: "#2C1810",
-    textAlign: "center",
-    lineHeight: 14,
-  },
-  typeCount: {
-    fontFamily: "DMSans",
-    fontSize: 10,
-    color: "#9B8F87",
-    marginTop: 2,
-  },
-
-  bottleCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "white",
-    borderRadius: 12,
-    marginBottom: 8,
-    overflow: "hidden",
-    borderWidth: 0.5,
-    borderColor: "#EDE8E1",
-  },
-  bottleTypeBar: { width: 4, alignSelf: "stretch" },
-  bottleInfo: { flex: 1, paddingVertical: 12, paddingHorizontal: 12 },
-  bottleName: {
-    fontFamily: "CormorantGaramond",
-    fontSize: 15,
-    color: "#2C1810",
-    marginBottom: 2,
-  },
-  bottleProducer: { fontFamily: "DMSans", fontSize: 11, color: "#9B8F87" },
-  bottleRight: { paddingRight: 14, alignItems: "flex-end", gap: 4 },
-  bottleVintage: {
-    fontFamily: "CormorantGaramond",
-    fontSize: 16,
-    color: "#A67C2E",
-  },
-  bottleQty: { fontFamily: "DMSans", fontSize: 11, color: "#9B8F87" },
-
-  emptyText: {
-    fontFamily: "DMSans",
-    fontSize: 13,
-    color: "#9B8F87",
-    textAlign: "center",
-    marginTop: 16,
-    fontStyle: "italic",
-    lineHeight: 20,
-  },
-});

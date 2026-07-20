@@ -1,13 +1,5 @@
 import { useState } from "react";
-import {
-  View,
-  Text,
-  Pressable,
-  Modal,
-  FlatList,
-  StyleSheet,
-} from "react-native";
-import { GlobalStyles } from "../constants/styles";
+import { View, Text, Pressable, Modal, FlatList } from "react-native";
 
 function Select({ label, value, options, onSelect, placeholder }) {
   const [open, setOpen] = useState(false);
@@ -22,31 +14,45 @@ function Select({ label, value, options, onSelect, placeholder }) {
     .find((_, i) => getValue(options[i]) === value);
 
   return (
-    <View style={styles.container}>
-      {label && <Text style={styles.label}>{label}</Text>}
+    <View className="mb-4">
+      {label && (
+        <Text className="font-[DMSans] text-[0.6875rem] font-medium uppercase tracking-[0.0625rem] mb-2 text-inkLight">
+          {label}
+        </Text>
+      )}
 
-      <Pressable style={styles.field} onPress={() => setOpen(true)}>
-        <Text style={displayValue ? styles.value : styles.placeholder}>
+      <Pressable
+        className="bg-bg border-[0.09375rem] border-border rounded-xl py-3 px-4 flex-row justify-between items-center"
+        onPress={() => setOpen(true)}
+      >
+        <Text
+          className={`font-[DMSans] text-[0.9375rem] ${displayValue ? "text-ink" : "text-inkLight"}`}
+        >
           {displayValue ?? placeholder}
         </Text>
-        <Text style={styles.chevron}>∨</Text>
+        <Text className="text-sm text-inkLight">∨</Text>
       </Pressable>
 
       <Modal visible={open} transparent animationType="fade">
-        <Pressable style={styles.overlay} onPress={() => setOpen(false)}>
-          <View style={styles.dropdown}>
+        <Pressable
+          className="flex-1 bg-ink/40 justify-center p-6"
+          onPress={() => setOpen(false)}
+        >
+          <View className="bg-surface rounded-2xl border border-border max-h-[18.75rem] overflow-hidden">
             <FlatList
               data={options}
               keyExtractor={(item) => getValue(item).toString()}
               renderItem={({ item }) => (
                 <Pressable
-                  style={styles.option}
+                  className="py-3.5 px-5 border-b border-bgAlt"
                   onPress={() => {
                     onSelect(getValue(item));
                     setOpen(false);
                   }}
                 >
-                  <Text style={styles.optionText}>{getLabel(item)}</Text>
+                  <Text className="font-[DMSans] text-[0.9375rem] text-ink">
+                    {getLabel(item)}
+                  </Text>
                 </Pressable>
               )}
             />
@@ -58,68 +64,3 @@ function Select({ label, value, options, onSelect, placeholder }) {
 }
 
 export default Select;
-
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: 16,
-  },
-  label: {
-    fontFamily: "DMSans",
-    fontSize: 11,
-    fontWeight: "500",
-    color: GlobalStyles.colors.inkLight,
-    textTransform: "uppercase",
-    letterSpacing: 1,
-    marginBottom: 8,
-  },
-  field: {
-    backgroundColor: GlobalStyles.colors.bg,
-    borderWidth: 1.5,
-    borderColor: GlobalStyles.colors.border,
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  value: {
-    fontFamily: "DMSans",
-    fontSize: 15,
-    color: GlobalStyles.colors.ink,
-  },
-  placeholder: {
-    fontFamily: "DMSans",
-    fontSize: 15,
-    color: GlobalStyles.colors.inkLight,
-  },
-  chevron: {
-    fontSize: 14,
-    color: GlobalStyles.colors.inkLight,
-  },
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(30,26,20,0.4)",
-    justifyContent: "center",
-    padding: 24,
-  },
-  dropdown: {
-    backgroundColor: GlobalStyles.colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: GlobalStyles.colors.border,
-    maxHeight: 300,
-    overflow: "hidden",
-  },
-  option: {
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: GlobalStyles.colors.bgAlt,
-  },
-  optionText: {
-    fontFamily: "DMSans",
-    fontSize: 15,
-    color: GlobalStyles.colors.ink,
-  },
-});

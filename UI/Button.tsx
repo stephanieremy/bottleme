@@ -1,4 +1,4 @@
-import { Pressable, Text, StyleSheet } from "react-native";
+import { Pressable, Text } from "react-native";
 import { GlobalStyles } from "../constants/styles";
 
 const TYPE_STYLES = {
@@ -27,8 +27,8 @@ function Button({ type = "primary", size = "md", children, onPress }) {
   return (
     <Pressable
       onPress={onPress}
+      className="rounded-full"
       style={({ pressed }) => [
-        styles.base,
         TYPE_STYLES[type],
         SIZE_STYLES[size],
         pressed && { opacity: 0.8 },
@@ -38,11 +38,5 @@ function Button({ type = "primary", size = "md", children, onPress }) {
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    borderRadius: 9999,
-  },
-});
 
 export default Button;

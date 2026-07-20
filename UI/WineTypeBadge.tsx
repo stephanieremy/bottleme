@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text } from "react-native";
 
 const TYPE_STYLES = {
   RED: { backgroundColor: "#E8C4AD", color: "#8A2A10" },
@@ -15,29 +15,18 @@ export function WineTypeBadge({ type }) {
   if (!style) return null;
 
   return (
-    <View style={[styles.badge, { backgroundColor: style.backgroundColor }]}>
+    <View
+      className="py-[0.1875rem] px-2.5 rounded-full max-w-[4.375rem]"
+      style={{ backgroundColor: style.backgroundColor }}
+    >
       <Text
         numberOfLines={1}
         ellipsizeMode="tail"
-        style={[styles.text, { color: style.color }]}
+        className="font-[DMSansMedium] text-[0.625rem] uppercase tracking-[0.03125rem]"
+        style={{ color: style.color }}
       >
         {type}
       </Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  badge: {
-    paddingVertical: 3,
-    paddingHorizontal: 10,
-    borderRadius: 9999,
-    maxWidth: 70,
-  },
-  text: {
-    fontFamily: "DMSansMedium",
-    fontSize: 10,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-});

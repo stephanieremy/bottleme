@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text } from "react-native";
 import { GlobalStyles } from "../constants/styles";
 
 const TYPE_STYLES = {
@@ -26,22 +26,16 @@ export function BadgeInfo({ type, children }) {
   if (!style) return null;
 
   return (
-    <View style={[styles.badge, { backgroundColor: style.backgroundColor }]}>
-      <Text style={[styles.text, { color: style.color }]}>{children}</Text>
+    <View
+      className="py-[0.1875rem] px-2.5 rounded-full"
+      style={{ backgroundColor: style.backgroundColor }}
+    >
+      <Text
+        className="font-[DMSansMedium] text-[0.625rem] uppercase tracking-[0.03125rem]"
+        style={{ color: style.color }}
+      >
+        {children}
+      </Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  badge: {
-    paddingVertical: 3,
-    paddingHorizontal: 10,
-    borderRadius: 9999,
-  },
-  text: {
-    fontFamily: "DMSansMedium",
-    fontSize: 10,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-});

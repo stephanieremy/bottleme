@@ -1,75 +1,41 @@
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { GlobalStyles } from "../constants/styles";
 
 function Input({ label, isValid = true, errorText, inputProps }) {
+  const fontClasses = inputProps?.multiline
+    ? "font-[CormorantGaramond] italic text-base leading-6"
+    : "font-[DMSans] text-[0.9375rem]";
+
+  const borderBgClasses = !isValid
+    ? "border-error bg-errorMuted"
+    : "border-border bg-bg";
+
   return (
-    <View style={styles.container}>
+    <View className="mb-4">
       {label && (
-        <Text style={[styles.label, !isValid && styles.errorLabel]}>
+        <Text
+          className={`font-[DMSans] text-[0.6875rem] font-medium uppercase tracking-[0.0625rem] mb-2 ${
+            isValid ? "text-inkLight" : "text-error"
+          }`}
+        >
           {label}
         </Text>
       )}
       <TextInput
-        style={[
-          styles.input,
-          inputProps?.multiline && styles.multiline,
-          !isValid && styles.errorInput,
-        ]}
+        className={`rounded-xl border-[0.09375rem] py-3 px-4 text-ink ${fontClasses} ${borderBgClasses} ${
+          inputProps?.multiline ? "min-h-[5.625rem]" : ""
+        }`}
+        style={inputProps?.multiline ? { textAlignVertical: "top" } : undefined}
         placeholderTextColor={GlobalStyles.colors.inkLight}
         {...inputProps}
       />
       {!isValid && errorText && (
-        <Text style={styles.errorText}>{errorText}</Text>
+        <Text className="font-[DMSans] text-xs text-error mt-1">
+          {errorText}
+        </Text>
       )}
     </View>
   );
 }
 
 export default Input;
-
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: 16,
-  },
-  label: {
-    fontFamily: "DMSans",
-    fontSize: 11,
-    fontWeight: "500",
-    color: GlobalStyles.colors.inkLight,
-    textTransform: "uppercase",
-    letterSpacing: 1,
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor: GlobalStyles.colors.bg,
-    borderWidth: 1.5,
-    borderColor: GlobalStyles.colors.border,
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    fontFamily: "DMSans",
-    fontSize: 15,
-    color: GlobalStyles.colors.ink,
-  },
-  multiline: {
-    textAlignVertical: "top",
-    minHeight: 90,
-    fontFamily: "CormorantGaramond",
-    fontStyle: "italic",
-    fontSize: 16,
-    lineHeight: 24,
-  },
-  errorInput: {
-    borderColor: GlobalStyles.colors.error,
-    backgroundColor: GlobalStyles.colors.errorMuted,
-  },
-  errorLabel: {
-    color: GlobalStyles.colors.error,
-  },
-  errorText: {
-    fontFamily: "DMSans",
-    fontSize: 12,
-    color: GlobalStyles.colors.error,
-    marginTop: 4,
-  },
-});

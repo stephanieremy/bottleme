@@ -1,95 +1,39 @@
-import { Pressable, View, Text, StyleSheet } from "react-native";
+import { Pressable, View, Text } from "react-native";
 import { WineTypeBadge } from "../UI/WineTypeBadge";
 import { BadgeInfo } from "../UI/BadgeInfo";
-import { GlobalStyles } from "../constants/styles";
 
 export function WineCard({ bottle }) {
   return (
-    <Pressable style={styles.card}>
-      <View style={styles.leftColumn}>
-        <Text style={styles.vintage}>{bottle?.vintage}</Text>
+    <Pressable className="bg-surface rounded-2xl border border-border px-[0.875rem] py-[0.625rem] flex-row gap-3 items-start">
+      <View className="items-start gap-[0.3125rem] w-[4.375rem] justify-start">
+        <Text className="font-[PlayfairDisplayBlack] text-[1.375rem] text-gold">
+          {bottle?.vintage}
+        </Text>
         <WineTypeBadge type={bottle?.type} />
       </View>
-      <View style={styles.centerColumn}>
-        <Text style={styles.name}>{bottle?.name}</Text>
-        <Text style={styles.appellation}>{bottle?.appellation}</Text>
-        <View style={styles.badges}>
+      <View className="flex-1 gap-3 justify-start">
+        <Text className="font-[PlayfairDisplay] text-[0.9375rem] text-ink shrink flex-wrap pt-[0.375rem]">
+          {bottle?.name}
+        </Text>
+        <Text className="font-[CormorantGaramond] italic text-xs text-inkMid">
+          {bottle?.appellation}
+        </Text>
+        <View className="flex-row gap-[0.4375rem] flex-wrap">
           <BadgeInfo type="region">{bottle?.region}</BadgeInfo>
           <BadgeInfo type="quantity">×{bottle?.quantity} btl.</BadgeInfo>
           {bottle.price && <BadgeInfo type="price">{bottle?.price}€</BadgeInfo>}
         </View>
       </View>
       {bottle.score && (
-        <View style={styles.scoreColumn}>
-          <Text style={styles.score}>{bottle.score}</Text>
-          <Text style={styles.scorePts}>PTS</Text>
+        <View className="items-center justify-start">
+          <Text className="font-[PlayfairDisplayBlack] text-[1.625rem] text-gold">
+            {bottle.score}
+          </Text>
+          <Text className="font-[DMSans] text-[0.625rem] text-inkLight uppercase tracking-[0.0625rem]">
+            PTS
+          </Text>
         </View>
       )}
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: GlobalStyles.colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: GlobalStyles.colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    flexDirection: "row",
-    gap: 12,
-    alignItems: "flex-start",
-  },
-  leftColumn: {
-    alignItems: "flex-start",
-    gap: 5,
-    width: 70,
-    justifyContent: "flex-start",
-  },
-  centerColumn: {
-    flex: 1,
-    gap: 12,
-    justifyContent: "flex-start",
-  },
-  vintage: {
-    fontFamily: "PlayfairDisplayBlack",
-    fontSize: 22,
-    color: GlobalStyles.colors.gold,
-  },
-  name: {
-    fontFamily: "PlayfairDisplay",
-    fontSize: 15,
-    color: GlobalStyles.colors.ink,
-    flexShrink: 1,
-    flexWrap: "wrap",
-    paddingTop: 6,
-  },
-  appellation: {
-    fontFamily: "CormorantGaramond",
-    fontStyle: "italic",
-    fontSize: 12,
-    color: GlobalStyles.colors.inkMid,
-  },
-  badges: {
-    flexDirection: "row",
-    gap: 7,
-    flexWrap: "wrap",
-  },
-  score: {
-    fontFamily: "PlayfairDisplayBlack",
-    fontSize: 26,
-    color: GlobalStyles.colors.gold,
-  },
-  scorePts: {
-    fontFamily: "DMSans",
-    fontSize: 10,
-    color: GlobalStyles.colors.inkLight,
-    textTransform: "uppercase",
-    letterSpacing: 1,
-  },
-  scoreColumn: {
-    alignItems: "center",
-    justifyContent: "flex-start",
-  },
-});

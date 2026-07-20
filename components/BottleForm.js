@@ -90,13 +90,16 @@ function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
     const resolvedRegion =
       region === "OTHER" ? inputs.customRegion.trim() || null : region;
 
+    const parsedQuantity = inputs.quantity ? parseInt(inputs.quantity) : null;
+
     onSubmit({
       name: inputs.name,
       appellation: inputs.appellation,
       region: region === "OTHER" ? "OTHER" : region,
       customRegion:
         region === "OTHER" ? inputs.customRegion.trim() || null : null,
-      quantity: inputs.quantity ? parseInt(inputs.quantity) : null,
+      quantity: parsedQuantity,
+      archived: parsedQuantity === 0,
       price: inputs.price ? parseFloat(inputs.price) : null,
       score: inputs.score ? parseInt(inputs.score) : null,
       notes: inputs.notes.trim().length > 0 ? inputs.notes.trim() : null,

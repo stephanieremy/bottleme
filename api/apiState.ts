@@ -4,8 +4,9 @@ import { API_BASE_URL } from "../constants/api";
 
 const BOTTLE_QUERY = "bottles";
 
-const _getAllBottles = async (): Promise<Array<Bottle>> => {
-  const response = await fetch(`${API_BASE_URL}/bottle`, {
+const _getAllBottles = async (archived?: boolean): Promise<Array<Bottle>> => {
+  const query = archived !== undefined ? `?archived=${archived}` : "";
+  const response = await fetch(`${API_BASE_URL}/bottle${query}`, {
     method: "GET",
     credentials: "include",
   });
@@ -52,12 +53,12 @@ const _deleteBottle = async (id: string): Promise<void> => {
   if (!response.ok) throw new Error("Service webApi DELETE bottle failed");
 };
 
-export function useBottlesService(id?: string) {
+export function useBottlesService(id?: string, archived?: boolean) {
   const queryClient = useQueryClient();
 
   const getAllBottles = useQuery({
-    queryKey: [BOTTLE_QUERY],
-    queryFn: _getAllBottles,
+    queryKey: [BOTTLE_QUERY, { archived }],
+    queryFn: () => _getAllBottles(archived),
     staleTime: Infinity,
   });
 

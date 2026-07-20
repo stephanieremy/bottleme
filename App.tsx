@@ -32,7 +32,8 @@ export type RootStackParamList = {
 export type BottomTabsParamList = {
   [BottlePages.Accueil]: undefined;
   [BottlePages.Add]: undefined;
-  [BottlePages.Cave]: undefined;
+  [BottlePages.Cave]: { archived?: boolean } | undefined;
+  [BottlePages.Archives]: { archived?: boolean } | undefined;
 };
 
 const queryClient = new QueryClient();
@@ -97,11 +98,24 @@ function BottlesOverview() {
       <BottomTabs.Screen
         name={BottlePages.Cave}
         component={AllBottles}
+        initialParams={{ archived: false }}
         options={{
           title: "Ma cave",
           tabBarLabel: "Cave",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="archive-outline" color={color} size={size} />
+          ),
+        }}
+      />
+      <BottomTabs.Screen
+        name={BottlePages.Archives}
+        component={AllBottles}
+        initialParams={{ archived: true }}
+        options={{
+          title: "Archives",
+          tabBarLabel: "Archives",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="checkmark-done-outline" color={color} size={size} />
           ),
         }}
       />

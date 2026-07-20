@@ -11,4 +11,5 @@ export interface Bottle {
   price?: number;
   score?: number;
   notes?: string;
+  archived?: boolean;
 }

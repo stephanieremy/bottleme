@@ -1,10 +1,11 @@
 import {
+  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
-  TextInput,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../App";
 import { BottlePages } from "../constants/bottlePages";
@@ -12,10 +13,16 @@ import { useLayoutEffect, useState } from "react";
 import { useBottlesService } from "../api/apiState";
 import { GlobalStyles } from "../constants/styles";
 import Button from "../UI/Button";
+import Input from "../UI/Input";
 import LoadingOverlay from "../UI/LoadingOverlay";
 import ErrorOverlay from "../UI/ErrorOverlay";
 
-function BottleEdit({ route, navigation }: NativeStackScreenProps<RootStackParamList, typeof BottlePages.BottleEdit>) {
+type BottleEditProps = NativeStackScreenProps<
+  RootStackParamList,
+  typeof BottlePages.BottleEdit
+>;
+
+function BottleEdit({ route, navigation }: BottleEditProps) {
   const bottleId = route.params.id;
   const [error, setError] = useState<string | null>(null);
   const { getBottle, updateTasting } = useBottlesService(bottleId);
@@ -26,7 +33,7 @@ function BottleEdit({ route, navigation }: NativeStackScreenProps<RootStackParam
   const [initialized, setInitialized] = useState(false);
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: "Modifier la bouteille" });
+    navigation.setOptions({ title: "Modifier la dégustation" });
   }, [navigation]);
 
   useLayoutEffect(() => {
@@ -59,7 +66,7 @@ function BottleEdit({ route, navigation }: NativeStackScreenProps<RootStackParam
     }
   }
 
-  if (getBottle.isLoading || updateTasting.isPending) {
+  if (getBottle.isLoading || (getBottle.data && !initialized) || updateTasting.isPending) {
     return <LoadingOverlay />;
   }
 
@@ -74,7 +81,12 @@ function BottleEdit({ route, navigation }: NativeStackScreenProps<RootStackParam
   if (!bottle) return null;
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={styles.recap}>
         <Text style={styles.recapName}>{bottle.name}</Text>
         <Text style={styles.recapDetails}>
@@ -82,123 +94,155 @@ function BottleEdit({ route, navigation }: NativeStackScreenProps<RootStackParam
         </Text>
       </View>
 
-      <Text style={styles.label}>Quantité restante</Text>
-      <View style={styles.stepper}>
-        <TouchableOpacity style={styles.stepperButton} onPress={decrement}>
-          <Text style={styles.stepperSign}>−</Text>
-        </TouchableOpacity>
-        <Text style={styles.stepperValue}>{quantity}</Text>
-        <TouchableOpacity style={styles.stepperButton} onPress={increment}>
-          <Text style={styles.stepperSign}>+</Text>
-        </TouchableOpacity>
+      <View style={styles.section}>
+        <View style={styles.quantityRow}>
+          <Text style={styles.label}>Quantité restante</Text>
+          <View style={styles.stepper}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Réduire la quantité"
+              disabled={quantity === 0}
+              style={({ pressed }) => [
+                styles.stepperButton,
+                quantity === 0 && styles.disabledButton,
+                pressed && styles.pressedButton,
+              ]}
+              onPress={decrement}
+            >
+              <Ionicons name="remove" size={20} color={GlobalStyles.colors.ink} />
+            </Pressable>
+            <Text
+              style={styles.stepperValue}
+              accessibilityLabel={`Quantité restante : ${quantity}`}
+              accessibilityLiveRegion="polite"
+            >
+              {quantity}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Augmenter la quantité"
+              style={({ pressed }) => [
+                styles.stepperButton,
+                pressed && styles.pressedButton,
+              ]}
+              onPress={increment}
+            >
+              <Ionicons name="add" size={20} color={GlobalStyles.colors.ink} />
+            </Pressable>
+          </View>
+        </View>
+        {quantity === 0 && (
+          <View style={styles.archiveNotice}>
+            <Ionicons name="archive-outline" size={18} color={GlobalStyles.colors.ink} />
+            <Text style={styles.noticeText}>
+              Cette bouteille sera archivée à l’enregistrement.
+            </Text>
+          </View>
+        )}
       </View>
 
-      {quantity === 0 && (
-        <Text style={styles.warning}>
-          Cette bouteille sera archivée automatiquement
-        </Text>
-      )}
+      <View style={styles.section}>
+        <Input
+          label="Note de dégustation"
+          inputProps={{
+            value: notes,
+            onChangeText: setNotes,
+            placeholder: "Ex. Belle robe, nez complexe…",
+            multiline: true,
+          }}
+        />
+      </View>
 
-      <Text style={[styles.label, { marginTop: 8 }]}>Note de dégustation</Text>
-      <TextInput
-        value={notes}
-        onChangeText={setNotes}
-        placeholder="ex: Belle robe, nez complexe..."
-        multiline
-        style={styles.notesInput}
-      />
-
-      <View style={styles.buttonContainer}>
+      <View style={styles.actions}>
+        <Button type="primary" onPress={submitEdit}>
+          Enregistrer la dégustation
+        </Button>
         <Button type="secondary" onPress={() => navigation.goBack()}>
           Annuler
         </Button>
-        <Button type="primary" onPress={submitEdit}>
-          Valider
-        </Button>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 export default BottleEdit;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: GlobalStyles.colors.bg, padding: 24 },
+  container: { flex: 1, backgroundColor: GlobalStyles.colors.bg },
+  content: { padding: 24, gap: 16 },
   recap: {
-    marginBottom: 28,
-    padding: 16,
-    backgroundColor: GlobalStyles.colors.primary500,
-    borderRadius: 10,
+    padding: 20,
+    backgroundColor: GlobalStyles.colors.headerBg,
+    borderRadius: 16,
+    gap: 4,
   },
   recapName: {
     fontFamily: "PlayfairDisplay",
-    fontSize: 18,
-    color: GlobalStyles.colors.primary100,
+    fontSize: 22,
+    color: GlobalStyles.colors.surface,
   },
   recapDetails: {
     fontFamily: "DMSans",
-    fontSize: 13,
-    color: GlobalStyles.colors.primary100,
-    marginTop: 4,
+    fontSize: 14,
+    color: GlobalStyles.colors.border,
+  },
+  section: {
+    backgroundColor: GlobalStyles.colors.surface,
+    borderColor: GlobalStyles.colors.border,
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 16,
+  },
+  quantityRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
   },
   label: {
     fontFamily: "DMSansMedium",
-    fontSize: 13,
+    fontSize: 15,
     color: GlobalStyles.colors.ink,
-    textAlign: "center",
-    marginBottom: 12,
   },
   stepper: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 28,
-    marginBottom: 8,
+    gap: 8,
   },
   stepperButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.border,
+    borderColor: GlobalStyles.colors.borderStrong,
+    backgroundColor: GlobalStyles.colors.bgAlt,
     alignItems: "center",
     justifyContent: "center",
   },
-  stepperSign: {
-    fontSize: 20,
-    color: GlobalStyles.colors.primary500,
-  },
+  disabledButton: { opacity: 0.45 },
+  pressedButton: { backgroundColor: GlobalStyles.colors.surfaceUp },
   stepperValue: {
     fontFamily: "PlayfairDisplay",
-    fontSize: 30,
+    fontSize: 22,
     color: GlobalStyles.colors.ink,
-    minWidth: 40,
+    minWidth: 28,
     textAlign: "center",
   },
-  warning: {
-    fontFamily: "DMSans",
-    fontSize: 12,
-    color: GlobalStyles.colors.error,
-    textAlign: "center",
-    marginBottom: 16,
-  },
-  notesInput: {
-    fontFamily: "CormorantGaramond",
-    fontStyle: "italic",
-    fontSize: 16,
-    color: GlobalStyles.colors.ink,
-    backgroundColor: "white",
-    borderWidth: 1,
-    borderColor: GlobalStyles.colors.border,
-    borderRadius: 8,
-    padding: 12,
-    minHeight: 100,
-    textAlignVertical: "top",
-    marginBottom: 28,
-  },
-  buttonContainer: {
+  archiveNotice: {
     flexDirection: "row",
-    justifyContent: "center",
-    gap: 12,
+    alignItems: "center",
+    gap: 8,
+    marginTop: 12,
+    padding: 10,
+    borderRadius: 8,
+    backgroundColor: GlobalStyles.colors.goldMuted,
   },
+  noticeText: {
+    flex: 1,
+    fontFamily: "DMSans",
+    fontSize: 13,
+    color: GlobalStyles.colors.ink,
+  },
+  actions: { gap: 8 },
 });

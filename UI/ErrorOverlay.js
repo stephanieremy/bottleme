@@ -20,15 +20,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
-    backgroundColor: "#1E1A14",
+    backgroundColor: GlobalStyles.colors.bg,
   },
   text: {
     textAlign: "center",
     marginBottom: 8,
-    color: "white",
+    color: GlobalStyles.colors.inkMid,
   },
   title: {
     fontSize: 20,
-    fontWeight: "bold",
+    fontFamily: "PlayfairDisplay",
+    textAlign: "center",
+    color: GlobalStyles.colors.ink,
   },
 });

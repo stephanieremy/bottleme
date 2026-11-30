@@ -154,7 +154,7 @@ export default function App() {
           <Stack.Screen
             name={BottlePages.ManageBottle}
             component={ManageBottle}
-            options={{ presentation: "modal" }}
+            options={{ presentation: "modal", headerShown: false, gestureEnabled: false }}
           />
           <Stack.Screen
             name={BottlePages.BottleDetail}

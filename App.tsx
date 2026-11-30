@@ -1,6 +1,6 @@
 import "./global.css";
 import { StatusBar } from "expo-status-bar";
-import { TouchableOpacity } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -11,6 +11,7 @@ import AllBottles from "./screens/AllBottles";
 import HomeScreen from "./components/HomeScreen";
 import { Ionicons } from "@expo/vector-icons";
 import { BottlePages } from "./constants/bottlePages";
+import { GlobalStyles } from "./constants/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import {
@@ -55,6 +56,7 @@ function BottlesOverview() {
           borderTopColor: "#EDE8E1",
           borderTopWidth: 0.5,
         },
+        tabBarItemStyle: styles.tabItem,
         tabBarActiveTintColor: "#C4522A",
         tabBarInactiveTintColor: "#C4B49A",
       }}
@@ -71,35 +73,6 @@ function BottlesOverview() {
         }}
       />
       <BottomTabs.Screen
-        name={BottlePages.Add}
-        component={HomeScreen}
-        options={({ navigation }) => ({
-          tabBarLabel: () => null,
-          tabBarButton: () => (
-            <TouchableOpacity
-              style={{
-                top: -18,
-                alignSelf: "center",
-                width: 52,
-                height: 52,
-                borderRadius: 26,
-                backgroundColor: "#C4522A",
-                alignItems: "center",
-                justifyContent: "center",
-                borderWidth: 3,
-                borderColor: "white",
-                elevation: 4,
-              }}
-              onPress={() =>
-                navigation.getParent()?.navigate(BottlePages.ManageBottle)
-              }
-            >
-              <Ionicons name="add" color="white" size={28} />
-            </TouchableOpacity>
-          ),
-        })}
-      />
-      <BottomTabs.Screen
         name={BottlePages.Cave}
         component={AllBottles}
         initialParams={{ archived: false }}
@@ -112,12 +85,36 @@ function BottlesOverview() {
         }}
       />
       <BottomTabs.Screen
+        name={BottlePages.Add}
+        component={HomeScreen}
+        options={({ navigation }) => ({
+          tabBarButton: ({ style }) => (
+            <View style={[style, styles.addSlot]}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Ajouter une bouteille"
+                onPress={() =>
+                  navigation.getParent()?.navigate(BottlePages.ManageBottle)
+                }
+                style={({ pressed }) => [
+                  styles.addButton,
+                  pressed && styles.addButtonPressed,
+                ]}
+              >
+                <Ionicons name="add" color="white" size={28} />
+              </Pressable>
+            </View>
+          ),
+        })}
+      />
+      <BottomTabs.Screen
         name={BottlePages.Archives}
         component={AllBottles}
         initialParams={{ archived: true }}
         options={{
           title: "Archives",
           tabBarLabel: "Archives",
+          tabBarItemStyle: [styles.tabItem, styles.archiveSlot],
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="checkmark-done-outline" color={color} size={size} />
           ),
@@ -173,3 +170,31 @@ export default function App() {
     </QueryClientProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  tabItem: {
+    paddingBottom: 5,
+  },
+  archiveSlot: {
+    // Balance the two tabs on the other side of the add action.
+    flex: 2,
+  },
+  addSlot: {
+    justifyContent: "center",
+    alignItems: "center",
+    flexDirection: "column",
+    paddingBottom: 0,
+  },
+  addButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: GlobalStyles.colors.terracotta,
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 3,
+  },
+  addButtonPressed: {
+    opacity: 0.8,
+  },
+});

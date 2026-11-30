@@ -1,10 +1,11 @@
-import { Pressable, Text } from "react-native";
+import type { ReactNode } from "react";
+import { Pressable, StyleSheet, Text } from "react-native";
 import { GlobalStyles } from "../constants/styles";
 
 const TYPE_STYLES = {
   primary: { backgroundColor: GlobalStyles.colors.terracotta },
   secondary: {
-    backgroundColor: "transparent",
+    backgroundColor: GlobalStyles.colors.surface,
     borderWidth: 1,
     borderColor: GlobalStyles.colors.border,
   },
@@ -23,20 +24,47 @@ const SIZE_STYLES = {
   lg: { paddingVertical: 16, paddingHorizontal: 40 },
 };
 
-function Button({ type = "primary", size = "md", children, onPress }) {
+type ButtonProps = {
+  type?: keyof typeof TYPE_STYLES;
+  size?: keyof typeof SIZE_STYLES;
+  children: ReactNode;
+  onPress: () => void;
+};
+
+function Button({ type = "primary", size = "md", children, onPress }: ButtonProps) {
+  const lightText = type === "primary" || type === "sage" || type === "danger";
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={onPress}
-      className="rounded-full"
       style={({ pressed }) => [
+        styles.button,
         TYPE_STYLES[type],
         SIZE_STYLES[size],
         pressed && { opacity: 0.8 },
       ]}
     >
-      <Text>{children}</Text>
+      <Text style={[styles.label, lightText && styles.lightLabel]}>{children}</Text>
     </Pressable>
   );
 }
 
 export default Button;
+
+const styles = StyleSheet.create({
+  button: {
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 999,
+  },
+  label: {
+    color: GlobalStyles.colors.ink,
+    fontFamily: "DMSansMedium",
+    fontSize: 15,
+    textAlign: "center",
+  },
+  lightLabel: {
+    color: "#FFFFFF",
+  },
+});

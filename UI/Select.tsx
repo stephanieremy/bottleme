@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { View, Text, Pressable, Modal, FlatList } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { GlobalStyles } from "../constants/styles";
 
 function Select({ label, value, options, onSelect, placeholder }) {
   const [open, setOpen] = useState(false);
@@ -16,24 +18,27 @@ function Select({ label, value, options, onSelect, placeholder }) {
   return (
     <View className="mb-4">
       {label && (
-        <Text className="font-[DMSans] text-[0.6875rem] font-medium uppercase tracking-[0.0625rem] mb-2 text-inkLight">
+        <Text className="font-[DMSans] text-[0.6875rem] font-medium uppercase tracking-[0.0625rem] mb-2 text-inkMid">
           {label}
         </Text>
       )}
 
       <Pressable
-        className="bg-bg border-[0.09375rem] border-border rounded-xl py-3 px-4 flex-row justify-between items-center"
+        className="bg-surface border-[0.09375rem] border-border rounded-xl py-3 px-4 flex-row justify-between items-center"
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityValue={{ text: displayValue ?? placeholder }}
         onPress={() => setOpen(true)}
       >
         <Text
-          className={`font-[DMSans] text-[0.9375rem] ${displayValue ? "text-ink" : "text-inkLight"}`}
+          className={`font-[DMSans] text-[0.9375rem] ${displayValue ? "text-ink" : "text-inkMid"}`}
         >
           {displayValue ?? placeholder}
         </Text>
-        <Text className="text-sm text-inkLight">∨</Text>
+        <Ionicons name="chevron-down" size={16} color={GlobalStyles.colors.terracotta} />
       </Pressable>
 
-      <Modal visible={open} transparent animationType="fade">
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable
           className="flex-1 bg-ink/40 justify-center p-6"
           onPress={() => setOpen(false)}

@@ -24,7 +24,12 @@ function ManageBottle({ navigation }) {
   if (createBottle.isPending) return <LoadingOverlay />;
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.containerContent}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.containerContent}
+      keyboardShouldPersistTaps="handled"
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <BottleForm onCancel={() => navigation.goBack()} onSubmit={confirmBottle} label="Ajouter une bouteille" />
     </ScrollView>
   );

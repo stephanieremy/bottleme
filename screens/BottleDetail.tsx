@@ -71,8 +71,10 @@ function BottleDetail({ route, navigation }: NativeStackScreenProps<RootStackPar
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.name}>{bottle.name}</Text>
-      <Text style={styles.appellation}>{bottle.appellation}</Text>
+      <Text style={styles.name}>{bottle.cuvee || bottle.name}</Text>
+      <Text style={styles.appellation}>
+        {bottle.cuvee ? `${bottle.name} · ${bottle.appellation}` : bottle.appellation}
+      </Text>
 
       <View style={styles.row}>
         <DetailBlock label="Millésime" value={bottle.vintage} />
@@ -112,9 +114,6 @@ function BottleDetail({ route, navigation }: NativeStackScreenProps<RootStackPar
       ) : null}
 
       <View style={styles.buttonContainer}>
-        <Button type="secondary" onPress={deleteBottleHandler}>
-          Supprimer
-        </Button>
         <Button
           type="primary"
           onPress={() =>
@@ -122,6 +121,9 @@ function BottleDetail({ route, navigation }: NativeStackScreenProps<RootStackPar
           }
         >
           Modifier
+        </Button>
+        <Button type="secondary" onPress={deleteBottleHandler}>
+          Supprimer
         </Button>
       </View>
     </ScrollView>
@@ -144,7 +146,7 @@ const styles = StyleSheet.create({
     fontFamily: "CormorantGaramond",
     fontStyle: "italic",
     fontSize: 16,
-    color: GlobalStyles.colors.gray500,
+    color: GlobalStyles.colors.inkMid,
     marginBottom: 24,
     textAlign: "center",
   },
@@ -159,7 +161,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 0.5,
     textTransform: "uppercase",
-    color: GlobalStyles.colors.gray500,
+    color: GlobalStyles.colors.inkMid,
     marginBottom: 4,
   },
   value: {
@@ -184,14 +186,12 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   archivedText: {
-    color: GlobalStyles.colors.primary500,
+    color: GlobalStyles.colors.terracotta,
     fontSize: 12,
     fontFamily: "DMSansMedium",
   },
   buttonContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 12,
+    gap: 8,
     marginTop: 24,
     paddingTop: 16,
     borderTopWidth: 2,

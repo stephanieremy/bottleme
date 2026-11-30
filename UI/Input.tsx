@@ -1,21 +1,29 @@
 import { Text, TextInput, View } from "react-native";
+import type { TextInputProps } from "react-native";
 import { GlobalStyles } from "../constants/styles";
 
-function Input({ label, isValid = true, errorText, inputProps }) {
+type InputProps = {
+  label: string;
+  isValid?: boolean;
+  errorText?: string;
+  inputProps: TextInputProps;
+};
+
+function Input({ label, isValid = true, errorText, inputProps }: InputProps) {
   const fontClasses = inputProps?.multiline
-    ? "font-[CormorantGaramond] italic text-base leading-6"
+    ? "font-[DMSans] text-base leading-6"
     : "font-[DMSans] text-[0.9375rem]";
 
   const borderBgClasses = !isValid
     ? "border-error bg-errorMuted"
-    : "border-border bg-bg";
+    : "border-border bg-surface";
 
   return (
     <View className="mb-4">
       {label && (
         <Text
           className={`font-[DMSans] text-[0.6875rem] font-medium uppercase tracking-[0.0625rem] mb-2 ${
-            isValid ? "text-inkLight" : "text-error"
+            isValid ? "text-inkMid" : "text-error"
           }`}
         >
           {label}
@@ -26,7 +34,8 @@ function Input({ label, isValid = true, errorText, inputProps }) {
           inputProps?.multiline ? "min-h-[5.625rem]" : ""
         }`}
         style={inputProps?.multiline ? { textAlignVertical: "top" } : undefined}
-        placeholderTextColor={GlobalStyles.colors.inkLight}
+        accessibilityLabel={label}
+        placeholderTextColor={GlobalStyles.colors.inkMid}
         {...inputProps}
       />
       {!isValid && errorText && (

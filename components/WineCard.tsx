@@ -18,10 +18,10 @@ export function WineCard({ bottle, onPress }: { bottle: Bottle; onPress: () => v
       </View>
       <View className="flex-1 gap-3 justify-start">
         <Text className="font-[PlayfairDisplay] text-[0.9375rem] text-ink shrink flex-wrap pt-[0.375rem]">
-          {bottle?.name}
+          {bottle.cuvee || bottle.name}
         </Text>
         <Text className="font-[CormorantGaramond] italic text-xs text-inkMid">
-          {bottle?.appellation}
+          {bottle.cuvee ? `${bottle.name} · ${bottle.appellation}` : bottle.appellation}
         </Text>
         <View className="flex-row gap-[0.4375rem] flex-wrap">
           {region && <BadgeInfo type="region">{region}</BadgeInfo>}

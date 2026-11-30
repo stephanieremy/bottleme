@@ -4,7 +4,7 @@ import { GlobalStyles } from "../constants/styles";
 function LoadingOverlay() {
   return (
     <View style={styles.container}>
-      <ActivityIndicator size={"large"} color={"white"}></ActivityIndicator>
+      <ActivityIndicator size={"large"} color={GlobalStyles.colors.terracotta}></ActivityIndicator>
     </View>
   );
 }
@@ -17,6 +17,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
-    backgroundColor: GlobalStyles.colors.primary700,
+    backgroundColor: GlobalStyles.colors.bg,
   },
 });

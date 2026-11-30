@@ -29,19 +29,22 @@ type ButtonProps = {
   size?: keyof typeof SIZE_STYLES;
   children: ReactNode;
   onPress: () => void;
+  disabled?: boolean;
 };
 
-function Button({ type = "primary", size = "md", children, onPress }: ButtonProps) {
+function Button({ type = "primary", size = "md", children, onPress, disabled = false }: ButtonProps) {
   const lightText = type === "primary" || type === "sage" || type === "danger";
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         TYPE_STYLES[type],
         SIZE_STYLES[size],
-        pressed && { opacity: 0.8 },
+        (pressed || disabled) && { opacity: 0.8 },
       ]}
     >
       <Text style={[styles.label, lightText && styles.lightLabel]}>{children}</Text>

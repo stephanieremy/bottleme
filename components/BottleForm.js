@@ -1,212 +1,312 @@
-import { StyleSheet, Text, View } from "react-native";
-import { useState } from "react";
+import { Fragment, useCallback, useState } from "react";
+import { BackHandler, Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import Input from "../UI/Input";
 import Button from "../UI/Button";
-import { WINE_TYPE_LABELS } from "../UI/WineTypeBadge";
+import { WineTypeBadge, WINE_TYPE_LABELS } from "../UI/WineTypeBadge";
 import Select from "../UI/Select";
 import { GlobalStyles } from "../constants/styles";
-import { WINE_REGIONS } from "../constants/wineRegions";
+import { WINE_REGIONS, WINE_REGION_LABELS } from "../constants/wineRegions";
 
-const WINE_TYPES = Object.entries(WINE_TYPE_LABELS).map(([value, label]) => ({ value, label }));
-
+const { colors } = GlobalStyles;
+const STEPS = ["Identité", "Cave", "Notes"];
+const WINE_TYPES = ["RED", "WHITE", "PINK", "SPARKLING", "CHAMPAGNE", "SWEET"];
+const CURRENT_YEAR = new Date().getFullYear();
 const VINTAGE_OPTIONS = Array.from(
-  { length: new Date().getFullYear() - 1900 + 1 },
-  (_, i) => new Date().getFullYear() - i,
+  { length: CURRENT_YEAR - 1900 + 1 },
+  (_, index) => CURRENT_YEAR - index,
 );
+const PRICE_FORMAT = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 20 });
+const NO_REGION = "NONE";
+const REGION_OPTIONS = [{ value: NO_REGION, label: "Aucune région" }, ...WINE_REGIONS];
+const MAX_QUANTITY = 2147483647;
 
-function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
-  const [inputs, setInputs] = useState({
-    name: selectedBottle?.name ?? "",
-    cuvee: selectedBottle?.cuvee ?? "",
-    appellation: selectedBottle?.appellation ?? "",
-    customRegion: "",
-    quantity: selectedBottle?.quantity?.toString() ?? "",
-    price: selectedBottle?.price?.toString() ?? "",
-    score: selectedBottle?.score?.toString() ?? "",
-    notes: selectedBottle?.notes ?? "",
-  });
-
-  const [type, setType] = useState(selectedBottle?.type ?? null);
-  const [vintage, setVintage] = useState(
-    selectedBottle?.vintage?.toString() ?? null,
+function StepIndicator({ step }) {
+  return (
+    <View
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={`Étape ${step + 1} sur ${STEPS.length}, ${STEPS[step]}`}
+      style={styles.stepIndicator}
+    >
+      {STEPS.map((label, index) => (
+        <Fragment key={label}>
+          {index > 0 && (
+            <View style={[styles.stepLine, index <= step && styles.completeLine]} />
+          )}
+          <View style={styles.stepItem}>
+            <View style={[
+              styles.stepDot,
+              index < step && styles.completeDot,
+              index === step && styles.currentDot,
+            ]}>
+              <Text style={[styles.stepNumber, index <= step && styles.activeStepNumber]}>
+                {index + 1}
+              </Text>
+            </View>
+            <Text style={styles.fieldLabel}>{label}</Text>
+          </View>
+        </Fragment>
+      ))}
+    </View>
   );
-  const [region, setRegion] = useState(selectedBottle?.region ?? null);
+}
+
+function BottleSummary({ bottle, showCellar }) {
+  const regionLabel = bottle.region === "OTHER"
+    ? bottle.customRegion || "Autre"
+    : WINE_REGION_LABELS[bottle.region];
+
+  return (
+    <View style={styles.summary}>
+      <Text style={styles.fieldLabel}>Récapitulatif</Text>
+      <View style={styles.summaryHeader}>
+        <View style={styles.summaryIdentity}>
+          <Text style={styles.summaryName}>{bottle.cuvee || bottle.name}</Text>
+          <Text style={styles.summarySubtitle}>
+            {[bottle.cuvee && bottle.name, bottle.appellation].filter(Boolean).join(" · ")}
+          </Text>
+        </View>
+        <Text style={styles.summaryVintage}>{bottle.vintage}</Text>
+      </View>
+      <View style={styles.summaryTags}>
+        <WineTypeBadge type={bottle.type} />
+        {showCellar && regionLabel && <Text style={styles.regionTag}>{regionLabel}</Text>}
+        {showCellar && (
+          <Text style={styles.quantityTag}>
+            {bottle.quantity} {bottle.quantity === 1 ? "bouteille" : "bouteilles"}
+          </Text>
+        )}
+        {showCellar && bottle.price !== null && (
+          <Text style={styles.priceTag}>{PRICE_FORMAT.format(bottle.price)} / bouteille</Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
+function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError }) {
+  const [step, setStep] = useState(0);
+  const [inputs, setInputs] = useState({
+    name: "",
+    cuvee: "",
+    appellation: "",
+    customRegion: "",
+    quantity: "",
+    price: "",
+    score: "",
+    notes: "",
+  });
+  const [type, setType] = useState(null);
+  const [vintage, setVintage] = useState(null);
+  const [region, setRegion] = useState(null);
   const [errors, setErrors] = useState({});
 
-  function inputChangeHandler(field, value) {
+  const bottle = {
+    name: inputs.name.trim(),
+    cuvee: inputs.cuvee.trim() || null,
+    appellation: inputs.appellation.trim(),
+    region,
+    customRegion: region === "OTHER" ? inputs.customRegion.trim() || null : null,
+    quantity: inputs.quantity ? Number(inputs.quantity) : 1,
+    price: inputs.price ? Number(inputs.price.replace(",", ".")) : null,
+    score: inputs.score ? Number(inputs.score) : null,
+    notes: inputs.notes.trim() || null,
+    type,
+    vintage,
+  };
+
+  function clearError(field) {
+    setErrors((current) => ({ ...current, [field]: undefined }));
+  }
+
+  function updateInput(field, value) {
     setInputs((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: false }));
+    clearError(field);
   }
 
-  function regionSelectHandler(value) {
-    setRegion(value);
-    setErrors((current) => ({ ...current, region: false }));
-    if (value !== "OTHER") {
-      setInputs((current) => ({ ...current, customRegion: "" }));
-    }
-  }
-
-  function submitBottle() {
-    const newErrors = {
-      name: inputs.name.trim().length === 0,
-      appellation: inputs.appellation.trim().length === 0,
-      type: !type,
-      vintage: !vintage,
+  function fieldProps(field, inputProps) {
+    return {
+      isValid: !errors[field],
+      errorText: errors[field],
+      inputProps: {
+        value: inputs[field],
+        onChangeText: (value) => updateInput(field, value),
+        editable: !isSubmitting,
+        ...inputProps,
+      },
     };
+  }
 
-    if (Object.values(newErrors).some(Boolean)) {
-      setErrors(newErrors);
-      return;
+  const goToStep = useCallback((nextStep) => {
+    Keyboard.dismiss();
+    setErrors({});
+    setStep(nextStep);
+    onStepChange();
+  }, [onStepChange]);
+
+  useFocusEffect(useCallback(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (isSubmitting) return true;
+      if (step === 0) return false;
+      goToStep(step - 1);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [goToStep, isSubmitting, step]));
+
+  function goBack() {
+    if (step === 0) {
+      Keyboard.dismiss();
+      onCancel();
+    } else {
+      goToStep(step - 1);
+    }
+  }
+
+  function goForward() {
+    const nextErrors = {};
+    if (step === 0) {
+      if (!type) nextErrors.type = "Choisis un type de vin.";
+      if (!vintage) nextErrors.vintage = "Choisis un millésime.";
+      if (!bottle.name) nextErrors.name = "Indique le domaine ou le producteur.";
+      if (!bottle.appellation) nextErrors.appellation = "Indique l’appellation.";
+    } else if (step === 1) {
+      if (!/^[0-9]*$/.test(inputs.quantity) || bottle.quantity < 1 || bottle.quantity > MAX_QUANTITY) {
+        nextErrors.quantity = "Saisis un nombre entier positif.";
+      }
+      if (inputs.price && (!/^\d+(?:[.,]\d+)?$/.test(inputs.price) || !Number.isFinite(bottle.price))) {
+        nextErrors.price = "Saisis un prix valide, par exemple 55,50.";
+      }
+    } else if (bottle.score !== null && (!/^\d+$/.test(inputs.score) || bottle.score > 100)) {
+      nextErrors.score = "Saisis un score entier entre 0 et 100.";
     }
 
-    const parsedQuantity = inputs.quantity ? Number(inputs.quantity) : 1;
-
-    onSubmit({
-      name: inputs.name,
-      cuvee: inputs.cuvee.trim() || null,
-      appellation: inputs.appellation,
-      region: region === "OTHER" ? "OTHER" : region,
-      customRegion:
-        region === "OTHER" ? inputs.customRegion.trim() || null : null,
-      quantity: parsedQuantity,
-      price: inputs.price ? parseFloat(inputs.price) : null,
-      score: inputs.score ? parseInt(inputs.score) : null,
-      notes: inputs.notes.trim().length > 0 ? inputs.notes.trim() : null,
-      type,
-      vintage: parseInt(vintage),
-    });
+    if (Object.keys(nextErrors).length) {
+      setErrors(nextErrors);
+    } else if (step < STEPS.length - 1) {
+      goToStep(step + 1);
+    } else {
+      Keyboard.dismiss();
+      onSubmit(bottle);
+    }
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.section}>
-        <Text style={styles.title}>Identité du vin</Text>
+    <View style={styles.form}>
+      <StepIndicator step={step} />
 
-        <Select
-          label="Type de vin"
-          placeholder="Choisir un type"
-          value={type}
-          options={WINE_TYPES}
-          onSelect={setType}
-        />
-        {errors.type && <Text style={styles.errorText}>Choisissez un type</Text>}
+      {step > 0 && <BottleSummary bottle={bottle} showCellar={step === 2} />}
 
-        <Select
-          label="Millésime"
-          placeholder="Choisir un millésime"
-          value={vintage}
-          options={VINTAGE_OPTIONS}
-          onSelect={(val) => setVintage(val)}
-        />
-        {errors.vintage && (
-          <Text style={styles.errorText}>Choisissez un millésime</Text>
-        )}
-
-        <Input
-          label="Domaine ou producteur"
-          isValid={!errors.name}
-          errorText="Champ obligatoire"
-          inputProps={{
-            value: inputs.name,
-            onChangeText: (val) => inputChangeHandler("name", val),
-            placeholder: "ex: Château Margaux",
-          }}
-        />
-
-        <Input
-          label="Cuvée (facultatif)"
-          inputProps={{
-            value: inputs.cuvee,
-            onChangeText: (value) => inputChangeHandler("cuvee", value),
-            placeholder: "Ex. Sarrazine",
-          }}
-        />
-
-        <Input
-          label="Appellation"
-          isValid={!errors.appellation}
-          errorText="Champ obligatoire"
-          inputProps={{
-            value: inputs.appellation,
-            onChangeText: (val) => inputChangeHandler("appellation", val),
-            placeholder: "ex: Margaux, Bordeaux",
-          }}
-        />
-
-        <Select
-          label="Région"
-          placeholder="Choisir une région"
-          value={region}
-          options={WINE_REGIONS}
-          onSelect={regionSelectHandler}
-        />
-
-        {region === "OTHER" && (
-          <Input
-            label="Région personnalisée"
-            inputProps={{
-              value: inputs.customRegion,
-              onChangeText: (val) => inputChangeHandler("customRegion", val),
-              placeholder: "ex: Priorat",
+      {step === 0 && (
+        <View>
+          <Text style={styles.fieldLabel}>Type de vin</Text>
+          <View style={styles.typeOptions}>
+            {WINE_TYPES.map((value) => (
+              <Pressable
+                key={value}
+                accessibilityRole="radio"
+                accessibilityLabel={WINE_TYPE_LABELS[value]}
+                accessibilityState={{ checked: type === value }}
+                onPress={() => {
+                  setType(value);
+                  clearError("type");
+                }}
+                style={[styles.typeOption, type === value && styles.selectedType]}
+              >
+                <WineTypeBadge type={value} />
+              </Pressable>
+            ))}
+          </View>
+          {errors.type && <Text style={styles.errorText}>{errors.type}</Text>}
+          <Select
+            label="Millésime"
+            placeholder="Choisir un millésime"
+            options={VINTAGE_OPTIONS}
+            value={vintage}
+            onSelect={(value) => {
+              setVintage(value);
+              clearError("vintage");
             }}
           />
-        )}
-      </View>
+          {errors.vintage && <Text style={styles.errorText}>{errors.vintage}</Text>}
+          <Input
+            label="Domaine ou producteur"
+            {...fieldProps("name", { placeholder: "Ex. Château Margaux" })}
+          />
+          <Input
+            label="Cuvée (facultatif)"
+            {...fieldProps("cuvee", { placeholder: "Ex. Sarrazine" })}
+          />
+          <Input
+            label="Appellation"
+            {...fieldProps("appellation", { placeholder: "Ex. Margaux" })}
+          />
+        </View>
+      )}
 
-      <View style={styles.section}>
-        <Text style={styles.title}>Dans la cave</Text>
-        <Input
-          label="Quantité"
-          inputProps={{
-            value: inputs.quantity,
-            onChangeText: (val) =>
-              inputChangeHandler("quantity", val.replace(/[^0-9]/g, "")),
-            keyboardType: "numeric",
-            placeholder: "ex: 6",
-          }}
-        />
+      {step === 1 && (
+        <View>
+          <Select
+            label="Région (facultatif)"
+            placeholder="Choisir une région"
+            options={REGION_OPTIONS}
+            value={region ?? undefined}
+            onSelect={(value) => setRegion(value === NO_REGION ? null : value)}
+          />
+          {region === "OTHER" && (
+            <Input
+              label="Région personnalisée"
+              {...fieldProps("customRegion", { placeholder: "Ex. Priorat" })}
+            />
+          )}
+          <Input
+            label="Quantité"
+            {...fieldProps("quantity", { keyboardType: "number-pad", placeholder: "1" })}
+          />
+          <Input
+            label="Prix par bouteille (facultatif)"
+            {...fieldProps("price", { keyboardType: "decimal-pad", placeholder: "Ex. 55,50" })}
+          />
+        </View>
+      )}
 
-        <Input
-          label="Prix / bouteille"
-          inputProps={{
-            value: inputs.price,
-            onChangeText: (val) =>
-              inputChangeHandler("price", val.replace(/[^0-9.]/g, "")),
-            keyboardType: "numeric",
-            placeholder: "ex: 380",
-          }}
-        />
+      {step === 2 && (
+        <View>
+          <Input
+            label="Score sur 100 (facultatif)"
+            {...fieldProps("score", { keyboardType: "number-pad", placeholder: "Ex. 87" })}
+          />
+          <Input
+            label="Note de dégustation (facultatif)"
+            {...fieldProps("notes", {
+              placeholder: "Ex. Belle robe, nez complexe…",
+              multiline: true,
+            })}
+          />
+        </View>
+      )}
 
-        <Input
-          label="Score"
-          inputProps={{
-            value: inputs.score,
-            onChangeText: (val) =>
-              inputChangeHandler("score", val.replace(/[^0-9]/g, "")),
-            keyboardType: "numeric",
-            placeholder: "ex: 97",
-          }}
-        />
+      {step === 2 && saveError && (
+        <Text accessibilityRole="alert" style={styles.errorText}>
+          Impossible d’enregistrer la bouteille. Réessaie.
+        </Text>
+      )}
 
-        <Input
-          label="Note de dégustation"
-          inputProps={{
-            value: inputs.notes,
-            onChangeText: (val) => inputChangeHandler("notes", val),
-            placeholder: "ex: Belle robe, nez complexe...",
-            multiline: true,
-          }}
-        />
-
-      </View>
-
-      <View style={styles.buttonContainer}>
-        <Button type="primary" onPress={submitBottle}>
-          {label}
+      <View style={styles.actions}>
+        <Button type="secondary" size="sm" onPress={goBack} disabled={isSubmitting}>
+          {step === 0 ? "Annuler" : "Retour"}
         </Button>
-        <Button type="secondary" onPress={onCancel}>
-          Annuler
-        </Button>
+        <View style={styles.nextAction}>
+          <Button
+            type={step === 2 ? "sage" : "primary"}
+            size="sm"
+            onPress={goForward}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Enregistrement…" : step === 2 ? "Ajouter ma bouteille" : "Suivant"}
+          </Button>
+        </View>
       </View>
     </View>
   );
@@ -214,32 +314,69 @@ function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
 
 export default BottleForm;
 
+const tagStyle = {
+  borderRadius: 20,
+  overflow: "hidden",
+  paddingHorizontal: 10,
+  paddingVertical: 4,
+  fontFamily: "DMSansMedium",
+  fontSize: 11,
+};
+
 const styles = StyleSheet.create({
-  container: {
-    gap: 16,
-  },
-  section: {
-    backgroundColor: GlobalStyles.colors.surface,
-    borderColor: GlobalStyles.colors.border,
+  form: { gap: 24 },
+  stepIndicator: { flexDirection: "row", justifyContent: "center", marginBottom: 12 },
+  stepItem: { alignItems: "center", gap: 6, width: 66 },
+  stepDot: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 16,
-    paddingBottom: 2,
+    borderColor: colors.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  title: {
-    fontFamily: "PlayfairDisplay",
-    fontSize: 20,
-    color: GlobalStyles.colors.ink,
-    marginBottom: 16,
+  stepNumber: { fontFamily: "DMSansMedium", color: colors.inkMid, fontSize: 12 },
+  activeStepNumber: { color: "#FFFFFF" },
+  currentDot: { backgroundColor: colors.terracotta, borderColor: colors.terracotta },
+  completeDot: { backgroundColor: colors.sage, borderColor: colors.sage },
+  stepLine: { flex: 1, height: 1, marginTop: 14, backgroundColor: colors.border },
+  completeLine: { backgroundColor: colors.sage },
+  fieldLabel: {
+    fontFamily: "DMSansMedium",
+    fontSize: 11,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+    color: colors.inkMid,
   },
-  buttonContainer: {
-    gap: 8,
+  typeOptions: { flexDirection: "row", flexWrap: "wrap", columnGap: 4, marginVertical: 6 },
+  typeOption: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 3,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "transparent",
   },
-  errorText: {
-    fontFamily: "DMSans",
-    fontSize: 12,
-    color: GlobalStyles.colors.error,
-    marginTop: -12,
-    marginBottom: 12,
+  selectedType: { borderColor: colors.ink },
+  summary: {
+    gap: 10,
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bgAlt,
   },
+  summaryHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
+  summaryIdentity: { flex: 1, gap: 2 },
+  summaryName: { fontFamily: "PlayfairDisplay", color: colors.ink, fontSize: 17 },
+  summarySubtitle: { fontFamily: "CormorantGaramond", color: colors.ink, fontSize: 15 },
+  summaryVintage: { fontFamily: "PlayfairDisplay", color: colors.gold, fontSize: 24 },
+  summaryTags: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
+  regionTag: { ...tagStyle, backgroundColor: colors.indigoMuted, color: colors.indigo },
+  quantityTag: { ...tagStyle, backgroundColor: colors.sageMuted, color: colors.ink },
+  priceTag: { ...tagStyle, backgroundColor: colors.goldMuted, color: colors.ink },
+  errorText: { fontFamily: "DMSans", fontSize: 12, color: colors.error, marginBottom: 12 },
+  actions: { flexDirection: "row", alignItems: "stretch", gap: 12 },
+  nextAction: { flex: 1 },
 });

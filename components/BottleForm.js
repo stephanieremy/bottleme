@@ -17,6 +17,7 @@ const VINTAGE_OPTIONS = Array.from(
 function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
   const [inputs, setInputs] = useState({
     name: selectedBottle?.name ?? "",
+    cuvee: selectedBottle?.cuvee ?? "",
     appellation: selectedBottle?.appellation ?? "",
     customRegion: "",
     quantity: selectedBottle?.quantity?.toString() ?? "",
@@ -62,6 +63,7 @@ function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
 
     onSubmit({
       name: inputs.name,
+      cuvee: inputs.cuvee.trim() || null,
       appellation: inputs.appellation,
       region: region === "OTHER" ? "OTHER" : region,
       customRegion:
@@ -101,13 +103,22 @@ function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
         )}
 
         <Input
-          label="Nom du château"
+          label="Domaine ou producteur"
           isValid={!errors.name}
           errorText="Champ obligatoire"
           inputProps={{
             value: inputs.name,
             onChangeText: (val) => inputChangeHandler("name", val),
             placeholder: "ex: Château Margaux",
+          }}
+        />
+
+        <Input
+          label="Cuvée (facultatif)"
+          inputProps={{
+            value: inputs.cuvee,
+            onChangeText: (value) => inputChangeHandler("cuvee", value),
+            placeholder: "Ex. Sarrazine",
           }}
         />
 

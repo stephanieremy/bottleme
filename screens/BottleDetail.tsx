@@ -71,8 +71,10 @@ function BottleDetail({ route, navigation }: NativeStackScreenProps<RootStackPar
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.name}>{bottle.name}</Text>
-      <Text style={styles.appellation}>{bottle.appellation}</Text>
+      <Text style={styles.name}>{bottle.cuvee || bottle.name}</Text>
+      <Text style={styles.appellation}>
+        {bottle.cuvee ? `${bottle.name} · ${bottle.appellation}` : bottle.appellation}
+      </Text>
 
       <View style={styles.row}>
         <DetailBlock label="Millésime" value={bottle.vintage} />

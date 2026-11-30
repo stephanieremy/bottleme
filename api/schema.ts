@@ -1,6 +1,7 @@
 export interface Bottle {
   id: string;
   name: string;
+  cuvee?: string | null;
   appellation: string;
   vintage: number;
   type: string;

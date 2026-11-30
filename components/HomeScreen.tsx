@@ -230,13 +230,13 @@ export default function HomeScreen({ navigation }: BottomTabScreenProps<BottomTa
                     className="font-[CormorantGaramond] text-[0.9375rem] text-homeInk mb-[0.125rem]"
                     numberOfLines={1}
                   >
-                    {bottle.name}
+                    {bottle.cuvee || bottle.name}
                   </Text>
                   <Text
                     className="font-[DMSans] text-[0.6875rem] text-homeMuted"
                     numberOfLines={1}
                   >
-                    {bottle.appellation}
+                    {bottle.cuvee ? `${bottle.name} · ${bottle.appellation}` : bottle.appellation}
                   </Text>
                 </View>
                 <View className="pr-[0.875rem] items-end gap-1">

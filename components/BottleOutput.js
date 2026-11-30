@@ -2,10 +2,10 @@ import { StyleSheet, Text, View } from "react-native";
 import { GlobalStyles } from "../constants/styles";
 import BottlesList from "./BottleList";
 
-function BottlesOutput({ bottles, fallbackText }) {
+function BottlesOutput({ bottles, fallbackText, countLabel }) {
   let content = <Text style={styles.infoText}>{fallbackText}</Text>;
   if (bottles?.length > 0) {
-    content = <BottlesList bottles={bottles} />;
+    content = <BottlesList bottles={bottles} countLabel={countLabel} />;
   }
   return <View style={styles.container}>{content}</View>;
 }
@@ -14,9 +14,6 @@ export default BottlesOutput;
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 0,
     flex: 1,
     backgroundColor: GlobalStyles.colors.bg,
   },

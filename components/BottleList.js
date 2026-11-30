@@ -1,11 +1,20 @@
 import { FlatList } from "react-native";
 import { WineCard } from "./WineCard";
-
-function renderBottleItem(item) {
-  return <WineCard bottle={item.item} key={item.id} />;
-}
+import { useNavigation } from "@react-navigation/native";
+import { BottlePages } from "../constants/bottlePages";
 
 function BottlesList({ bottles }) {
+  const navigation = useNavigation();
+
+  function renderBottleItem({ item }) {
+    return (
+      <WineCard
+        bottle={item}
+        onPress={() => navigation.navigate(BottlePages.BottleDetail, { id: item.id })}
+      />
+    );
+  }
+
   return (
     <FlatList
       data={bottles}

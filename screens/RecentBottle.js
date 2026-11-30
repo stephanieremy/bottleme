@@ -22,8 +22,7 @@ function RecentBottles() {
   return (
     <BottlesOutput
       bottles={getAllBottles.data ?? []}
-      period="Last 7 Days"
-      fallbackText="No bottles registered for the last 7 days."
+      fallbackText="Aucune bouteille ajoutée ces sept derniers jours."
     />
   );
 }

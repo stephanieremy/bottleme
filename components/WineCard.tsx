@@ -1,10 +1,15 @@
 import { Pressable, View, Text } from "react-native";
 import { WineTypeBadge } from "../UI/WineTypeBadge";
 import { BadgeInfo } from "../UI/BadgeInfo";
+import type { Bottle } from "../api/schema";
+import { WINE_REGION_LABELS } from "../constants/wineRegions";
 
-export function WineCard({ bottle }) {
+export function WineCard({ bottle, onPress }: { bottle: Bottle; onPress: () => void }) {
+  const region = bottle.region === "OTHER"
+    ? bottle.customRegion ?? WINE_REGION_LABELS.OTHER
+    : WINE_REGION_LABELS[bottle.region ?? ""];
   return (
-    <Pressable className="bg-surface rounded-2xl border border-border px-[0.875rem] py-[0.625rem] flex-row gap-3 items-start">
+    <Pressable accessibilityRole="button" onPress={onPress} className="bg-surface rounded-2xl border border-border px-[0.875rem] py-[0.625rem] flex-row gap-3 items-start">
       <View className="items-start gap-[0.3125rem] w-[4.375rem] justify-start">
         <Text className="font-[PlayfairDisplayBlack] text-[1.375rem] text-gold">
           {bottle?.vintage}
@@ -19,18 +24,18 @@ export function WineCard({ bottle }) {
           {bottle?.appellation}
         </Text>
         <View className="flex-row gap-[0.4375rem] flex-wrap">
-          <BadgeInfo type="region">{bottle?.region}</BadgeInfo>
-          <BadgeInfo type="quantity">×{bottle?.quantity} btl.</BadgeInfo>
-          {bottle.price && <BadgeInfo type="price">{bottle?.price}€</BadgeInfo>}
+          {region && <BadgeInfo type="region">{region}</BadgeInfo>}
+          <BadgeInfo type="quantity">×{bottle.quantity ?? 1} bout.</BadgeInfo>
+          {bottle.price != null && <BadgeInfo type="price">{bottle?.price}€</BadgeInfo>}
         </View>
       </View>
-      {bottle.score && (
+      {bottle.score != null && (
         <View className="items-center justify-start">
           <Text className="font-[PlayfairDisplayBlack] text-[1.625rem] text-gold">
             {bottle.score}
           </Text>
           <Text className="font-[DMSans] text-[0.625rem] text-inkLight uppercase tracking-[0.0625rem]">
-            PTS
+            Points
           </Text>
         </View>
       )}

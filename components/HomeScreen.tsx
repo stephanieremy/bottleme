@@ -7,30 +7,32 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { BottomTabsParamList, RootStackParamList } from "../App";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { WINE_TYPE_LABELS } from "../UI/WineTypeBadge";
 import { useBottlesService } from "../api/apiState";
 import { Bottle } from "../api/schema";
 import { BottlePages } from "../constants/bottlePages";
 
 const WINE_TYPE_CONFIG: Record<
   Bottle["type"],
-  { label: string; color: string; borderColor?: string }
+  { color: string; borderColor?: string }
 > = {
-  RED: { label: "Rouge", color: "#8B1A1A" },
-  WHITE: { label: "Blanc", color: "#EDD87A", borderColor: "#C8A845" },
-  PINK: { label: "Rosé", color: "#E8A0A0" },
-  SPARKLING: { label: "Efferv.", color: "#B8D9C8", borderColor: "#7CB39A" },
-  CHAMPAGNE: { label: "Champagne", color: "#F5D060", borderColor: "#C9A120" },
-  MUTED: { label: "Muté", color: "#C4956A" },
+  RED: { color: "#8B1A1A" },
+  WHITE: { color: "#EDD87A", borderColor: "#C8A845" },
+  PINK: { color: "#E8A0A0" },
+  SPARKLING: { color: "#B8D9C8", borderColor: "#7CB39A" },
+  CHAMPAGNE: { color: "#F5D060", borderColor: "#C9A120" },
+  SWEET: { color: "#C4956A" },
 };
 
-export default function HomeScreen() {
-  const navigation = useNavigation();
+export default function HomeScreen({ navigation }: BottomTabScreenProps<BottomTabsParamList>) {
   const insets = useSafeAreaInsets();
 
-  const { getAllBottles } = useBottlesService();
+  const { getAllBottles } = useBottlesService(undefined, false);
   const bottles: Bottle[] = getAllBottles.data ?? [];
   const isLoading = getAllBottles.isLoading;
 
@@ -65,11 +67,12 @@ export default function HomeScreen() {
     [bottles],
   );
 
-  const goToCave = () => navigation.navigate(BottlePages.Cave as never);
+  const goToCave = (wineType: string | null = null) =>
+    navigation.navigate(BottlePages.Cave, { wineType });
 
   const goToBottle = (id: string) => {
-    const parent = navigation.getParent();
-    parent?.navigate(BottlePages.ManageBottle, { bottleId: id });
+    navigation.getParent<NativeStackNavigationProp<RootStackParamList>>()
+      ?.navigate(BottlePages.BottleDetail, { id });
   };
 
   return (
@@ -150,7 +153,7 @@ export default function HomeScreen() {
             <Text className="font-[DMSansMedium] text-sm text-homeInk">
               Types de vin
             </Text>
-            <TouchableOpacity onPress={goToCave}>
+            <TouchableOpacity onPress={() => goToCave()}>
               <Text className="font-[DMSans] text-xs text-terracotta">
                 Voir tout
               </Text>
@@ -163,8 +166,11 @@ export default function HomeScreen() {
                 (typeof WINE_TYPE_CONFIG)[Bottle["type"]],
               ][]
             ).map(([type, config]) => (
-              <View
+              <TouchableOpacity
                 key={type}
+                accessibilityRole="button"
+                accessibilityLabel={`Voir les vins : ${WINE_TYPE_LABELS[type]}`}
+                onPress={() => goToCave(type)}
                 className="w-[30.5%] bg-white rounded-[0.625rem] py-[0.5625rem] px-[0.375rem] items-center border-[0.03125rem] border-homeBorder"
               >
                 <View
@@ -177,12 +183,12 @@ export default function HomeScreen() {
                   ]}
                 />
                 <Text className="font-[DMSans] text-[0.625rem] text-homeInk text-center leading-[0.875rem]">
-                  {config.label}
+                  {WINE_TYPE_LABELS[type]}
                 </Text>
                 <Text className="font-[DMSans] text-[0.625rem] text-homeMuted mt-[0.125rem]">
                   {typeCounts[type] ?? 0}
                 </Text>
-              </View>
+              </TouchableOpacity>
             ))}
           </View>
         </View>
@@ -193,7 +199,7 @@ export default function HomeScreen() {
             <Text className="font-[DMSansMedium] text-sm text-homeInk">
               Ajouts récents
             </Text>
-            <TouchableOpacity onPress={goToCave}>
+            <TouchableOpacity onPress={() => goToCave()}>
               <Text className="font-[DMSans] text-xs text-terracotta">
                 Voir tout
               </Text>

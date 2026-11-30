@@ -5,6 +5,9 @@ import {
   View,
   TextInput,
 } from "react-native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../App";
+import { BottlePages } from "../constants/bottlePages";
 import { useLayoutEffect, useState } from "react";
 import { useBottlesService } from "../api/apiState";
 import { GlobalStyles } from "../constants/styles";
@@ -12,14 +15,14 @@ import Button from "../UI/Button";
 import LoadingOverlay from "../UI/LoadingOverlay";
 import ErrorOverlay from "../UI/ErrorOverlay";
 
-function BottleEdit({ route, navigation }) {
+function BottleEdit({ route, navigation }: NativeStackScreenProps<RootStackParamList, typeof BottlePages.BottleEdit>) {
   const bottleId = route.params.id;
-  const [error, setError] = (useState < string) | (null > null);
-  const { getBottle, updateBottle } = useBottlesService(bottleId);
+  const [error, setError] = useState<string | null>(null);
+  const { getBottle, updateTasting } = useBottlesService(bottleId);
 
   const bottle = getBottle.data;
-  const [quantity, setQuantity] = useState < number > 0;
-  const [notes, setNotes] = useState < string > "";
+  const [quantity, setQuantity] = useState(0);
+  const [notes, setNotes] = useState("");
   const [initialized, setInitialized] = useState(false);
 
   useLayoutEffect(() => {
@@ -28,7 +31,7 @@ function BottleEdit({ route, navigation }) {
 
   useLayoutEffect(() => {
     if (bottle && !initialized) {
-      setQuantity(bottle.quantity ?? 0);
+      setQuantity(bottle.quantity ?? 1);
       setNotes(bottle.notes ?? "");
       setInitialized(true);
     }
@@ -45,12 +48,10 @@ function BottleEdit({ route, navigation }) {
   async function submitEdit() {
     if (!bottle) return;
     try {
-      await updateBottle.mutateAsync({
-        ...bottle,
+      await updateTasting.mutateAsync({
         id: bottleId,
         quantity,
         notes: notes.trim().length > 0 ? notes.trim() : null,
-        archived: quantity === 0,
       });
       navigation.goBack();
     } catch (e) {
@@ -58,12 +59,16 @@ function BottleEdit({ route, navigation }) {
     }
   }
 
-  if (getBottle.isLoading || updateBottle.isPending) {
+  if (getBottle.isLoading || updateTasting.isPending) {
     return <LoadingOverlay />;
   }
 
   if (error) {
     return <ErrorOverlay message={error} onConfirm={() => setError(null)} />;
+  }
+
+  if (getBottle.isError) {
+    return <ErrorOverlay message="Impossible de charger la bouteille." onConfirm={() => getBottle.refetch()} />;
   }
 
   if (!bottle) return null;

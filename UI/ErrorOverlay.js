@@ -5,9 +5,9 @@ import { GlobalStyles } from "../constants/styles";
 function ErrorOverlay({ message, onConfirm }) {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>An error as occured</Text>
+      <Text style={styles.title}>Une erreur est survenue</Text>
       <Text style={styles.text}>{message}</Text>
-      <Button onPress={onConfirm}>Okay</Button>
+      <Button onPress={onConfirm}>OK</Button>
     </View>
   );
 }

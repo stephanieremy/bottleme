@@ -3,19 +3,13 @@ import { useLayoutEffect, useState } from "react";
 import { useBottlesService } from "../api/apiState";
 import { GlobalStyles } from "../constants/styles";
 import { BottlePages } from "../constants/bottlePages";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../App";
+import { WINE_TYPE_LABELS } from "../UI/WineTypeBadge";
 import { WINE_REGION_LABELS } from "../constants/wineRegions";
 import Button from "../UI/Button";
 import LoadingOverlay from "../UI/LoadingOverlay";
 import ErrorOverlay from "../UI/ErrorOverlay";
-
-const WINE_TYPE_LABELS: Record<string, string> = {
-  CHAMPAGNE: "Champagne",
-  RED: "Vin rouge",
-  WHITE: "Vin blanc",
-  PINK: "Vin rosé",
-  SPARKLING: "Pétillant",
-  SWEET: "Liquoreux",
-};
 
 function DetailBlock({
   label,
@@ -32,7 +26,7 @@ function DetailBlock({
   );
 }
 
-function BottleDetail({ route, navigation }) {
+function BottleDetail({ route, navigation }: NativeStackScreenProps<RootStackParamList, typeof BottlePages.BottleDetail>) {
   const bottleId = route.params.id;
   const [error, setError] = useState<string | null>(null);
   const { getBottle, deleteBottle } = useBottlesService(bottleId);
@@ -84,7 +78,7 @@ function BottleDetail({ route, navigation }) {
         <DetailBlock label="Millésime" value={bottle.vintage} />
         <DetailBlock
           label="Type"
-          value={WINE_TYPE_LABELS[bottle.type] ?? bottle.type}
+          value={WINE_TYPE_LABELS[bottle.type]}
         />
       </View>
 

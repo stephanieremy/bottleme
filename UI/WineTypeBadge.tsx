@@ -1,6 +1,15 @@
 import { View, Text } from "react-native";
 
-const TYPE_STYLES = {
+export const WINE_TYPE_LABELS: Record<string, string> = {
+  RED: "Rouge",
+  WHITE: "Blanc",
+  PINK: "Rosé",
+  SWEET: "Liquoreux",
+  CHAMPAGNE: "Champagne",
+  SPARKLING: "Pétillant",
+};
+
+const TYPE_STYLES: Record<string, { backgroundColor: string; color: string }> = {
   RED: { backgroundColor: "#E8C4AD", color: "#8A2A10" },
   WHITE: { backgroundColor: "#EDE0B0", color: "#7A5A10" },
   PINK: { backgroundColor: "#F0D0D8", color: "#8A2848" },
@@ -9,14 +18,14 @@ const TYPE_STYLES = {
   SPARKLING: { backgroundColor: "#C4E0D0", color: "#3D7A58" },
 };
 
-export function WineTypeBadge({ type }) {
+export function WineTypeBadge({ type }: { type: string }) {
   const style = TYPE_STYLES[type];
 
   if (!style) return null;
 
   return (
     <View
-      className="py-[0.1875rem] px-2.5 rounded-full max-w-[4.375rem]"
+      className="py-[0.1875rem] px-2.5 rounded-full"
       style={{ backgroundColor: style.backgroundColor }}
     >
       <Text
@@ -25,7 +34,7 @@ export function WineTypeBadge({ type }) {
         className="font-[DMSansMedium] text-[0.625rem] uppercase tracking-[0.03125rem]"
         style={{ color: style.color }}
       >
-        {type}
+        {WINE_TYPE_LABELS[type]}
       </Text>
     </View>
   );

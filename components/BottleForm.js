@@ -2,41 +2,12 @@ import { StyleSheet, Text, View } from "react-native";
 import { useState } from "react";
 import Input from "../UI/Input";
 import Button from "../UI/Button";
+import { WINE_TYPE_LABELS } from "../UI/WineTypeBadge";
 import Select from "../UI/Select";
 import { GlobalStyles } from "../constants/styles";
+import { WINE_REGIONS } from "../constants/wineRegions";
 
-const WINE_TYPES = [
-  { label: "Rouge", value: "RED" },
-  { label: "Blanc", value: "WHITE" },
-  { label: "Rosé", value: "PINK" },
-  { label: "Champagne", value: "CHAMPAGNE" },
-  { label: "Pétillant", value: "SPARKLING" },
-  { label: "Liquoreux", value: "SWEET" },
-];
-
-const WINE_REGIONS = [
-  { label: "Bordeaux Rive Gauche", value: "BORDEAUX_LEFT_BANK" },
-  { label: "Bordeaux Rive Droite", value: "BORDEAUX_RIGHT_BANK" },
-  { label: "Bordeaux Sauternes", value: "BORDEAUX_SAUTERNES" },
-  { label: "Bourgogne Côte de Nuits", value: "BURGUNDY_COTE_DE_NUITS" },
-  { label: "Bourgogne Côte de Beaune", value: "BURGUNDY_COTE_DE_BEAUNE" },
-  { label: "Bourgogne Blanc", value: "BURGUNDY_WHITE" },
-  { label: "Beaujolais", value: "BURGUNDY_BEAUJOLAIS" },
-  { label: "Champagne", value: "CHAMPAGNE" },
-  { label: "Alsace", value: "ALSACE" },
-  { label: "Rhône Nord", value: "RHONE_NORTH" },
-  { label: "Rhône Sud", value: "RHONE_SOUTH" },
-  { label: "Loire Blanc", value: "LOIRE_WHITE" },
-  { label: "Loire Rouge", value: "LOIRE_RED" },
-  { label: "Languedoc-Roussillon", value: "LANGUEDOC_ROUSSILLON" },
-  { label: "Jura", value: "JURA" },
-  { label: "Rioja", value: "RIOJA" },
-  { label: "Ribera del Duero", value: "RIBERA_DEL_DUERO" },
-  { label: "Barolo", value: "BAROLO" },
-  { label: "Barbaresco", value: "BARBARESCO" },
-  { label: "Toscane", value: "TUSCANY" },
-  { label: "Autre", value: "OTHER" },
-];
+const WINE_TYPES = Object.entries(WINE_TYPE_LABELS).map(([value, label]) => ({ value, label }));
 
 const VINTAGE_OPTIONS = Array.from(
   { length: new Date().getFullYear() - 1900 + 1 },
@@ -87,10 +58,7 @@ function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
       return;
     }
 
-    const resolvedRegion =
-      region === "OTHER" ? inputs.customRegion.trim() || null : region;
-
-    const parsedQuantity = inputs.quantity ? parseInt(inputs.quantity) : null;
+    const parsedQuantity = inputs.quantity ? Number(inputs.quantity) : 1;
 
     onSubmit({
       name: inputs.name,
@@ -99,7 +67,6 @@ function BottleForm({ selectedBottle, onCancel, onSubmit, label }) {
       customRegion:
         region === "OTHER" ? inputs.customRegion.trim() || null : null,
       quantity: parsedQuantity,
-      archived: parsedQuantity === 0,
       price: inputs.price ? parseFloat(inputs.price) : null,
       score: inputs.score ? parseInt(inputs.score) : null,
       notes: inputs.notes.trim().length > 0 ? inputs.notes.trim() : null,

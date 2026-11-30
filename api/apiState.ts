@@ -10,7 +10,7 @@ const _getAllBottles = async (archived?: boolean): Promise<Array<Bottle>> => {
     method: "GET",
     credentials: "include",
   });
-  if (!response.ok) throw new Error("Service webApi GET bottles failed");
+  if (!response.ok) throw new Error("Impossible de charger les bouteilles.");
   return response.json();
 };
 
@@ -19,7 +19,7 @@ const _getBottle = async (id: string): Promise<Bottle> => {
     method: "GET",
     credentials: "include",
   });
-  if (!response.ok) throw new Error("Service webApi GET bottle failed");
+  if (!response.ok) throw new Error("Impossible de charger la bouteille.");
   return response.json();
 };
 
@@ -30,18 +30,18 @@ const _createBottle = async (bottle: Omit<Bottle, "id">): Promise<Bottle> => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(bottle),
   });
-  if (!response.ok) throw new Error("Service webApi POST bottle failed");
+  if (!response.ok) throw new Error("Impossible d’ajouter la bouteille.");
   return response.json();
 };
 
-const _updateBottle = async ({ id, ...bottle }: Bottle): Promise<Bottle> => {
-  const response = await fetch(`${API_BASE_URL}/bottle/${id}`, {
-    method: "PUT",
+const _updateTasting = async ({ id, ...tasting }: { id: string; quantity: number; notes: string | null }): Promise<Bottle> => {
+  const response = await fetch(`${API_BASE_URL}/bottle/${id}/tasting`, {
+    method: "PATCH",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(bottle),
+    body: JSON.stringify(tasting),
   });
-  if (!response.ok) throw new Error("Service webApi PUT bottle failed");
+  if (!response.ok) throw new Error("Impossible d’enregistrer la dégustation.");
   return response.json();
 };
 
@@ -50,7 +50,7 @@ const _deleteBottle = async (id: string): Promise<void> => {
     method: "DELETE",
     credentials: "include",
   });
-  if (!response.ok) throw new Error("Service webApi DELETE bottle failed");
+  if (!response.ok) throw new Error("Impossible de supprimer la bouteille.");
 };
 
 export function useBottlesService(id?: string, archived?: boolean) {
@@ -75,8 +75,8 @@ export function useBottlesService(id?: string, archived?: boolean) {
       queryClient.invalidateQueries({ queryKey: [BOTTLE_QUERY] }),
   });
 
-  const updateBottle = useMutation({
-    mutationFn: _updateBottle,
+  const updateTasting = useMutation({
+    mutationFn: _updateTasting,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: [BOTTLE_QUERY] }),
   });
@@ -91,7 +91,7 @@ export function useBottlesService(id?: string, archived?: boolean) {
     getAllBottles,
     getBottle,
     createBottle,
-    updateBottle,
+    updateTasting,
     deleteBottle,
   };
 }

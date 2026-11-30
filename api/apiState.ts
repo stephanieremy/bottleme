@@ -34,7 +34,7 @@ const _createBottle = async (bottle: Omit<Bottle, "id">): Promise<Bottle> => {
   return response.json();
 };
 
-const _updateTasting = async ({ id, ...tasting }: { id: string; quantity: number; notes: string | null }): Promise<Bottle> => {
+const _updateTasting = async ({ id, ...tasting }: { id: string; quantity: number; notes: string | null; cuvee?: string }): Promise<Bottle> => {
   const response = await fetch(`${API_BASE_URL}/bottle/${id}/tasting`, {
     method: "PATCH",
     credentials: "include",

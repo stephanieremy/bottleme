@@ -30,6 +30,7 @@ function BottleEdit({ route, navigation }: BottleEditProps) {
   const bottle = getBottle.data;
   const [quantity, setQuantity] = useState(0);
   const [notes, setNotes] = useState("");
+  const [cuvee, setCuvee] = useState("");
   const [initialized, setInitialized] = useState(false);
 
   useLayoutEffect(() => {
@@ -40,6 +41,7 @@ function BottleEdit({ route, navigation }: BottleEditProps) {
     if (bottle && !initialized) {
       setQuantity(bottle.quantity ?? 1);
       setNotes(bottle.notes ?? "");
+      setCuvee(bottle.cuvee ?? "");
       setInitialized(true);
     }
   }, [bottle, initialized]);
@@ -59,6 +61,7 @@ function BottleEdit({ route, navigation }: BottleEditProps) {
         id: bottleId,
         quantity,
         notes: notes.trim().length > 0 ? notes.trim() : null,
+        cuvee: cuvee.trim() === (bottle.cuvee ?? "") ? undefined : cuvee.trim(),
       });
       navigation.goBack();
     } catch (e) {
@@ -92,6 +95,17 @@ function BottleEdit({ route, navigation }: BottleEditProps) {
         <Text style={styles.recapDetails}>
           {bottle.appellation} · {bottle.vintage}
         </Text>
+      </View>
+
+      <View style={styles.section}>
+        <Input
+          label="Cuvée (facultatif)"
+          inputProps={{
+            value: cuvee,
+            onChangeText: setCuvee,
+            placeholder: "Ex. Sarrazine",
+          }}
+        />
       </View>
 
       <View style={styles.section}>

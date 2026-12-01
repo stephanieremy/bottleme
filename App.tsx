@@ -102,7 +102,7 @@ export default function App() {
           <Stack.Screen
             name={BottlePages.BottleEdit}
             component={BottleEdit}
-            options={{ presentation: "modal" }}
+            options={{ presentation: "modal", headerShown: false }}
           />
         </Stack.Navigator>
       </NavigationContainer>

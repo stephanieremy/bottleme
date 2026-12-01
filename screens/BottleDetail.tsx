@@ -1,5 +1,5 @@
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useState, type ReactNode } from "react";
+import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useBottlesService } from "../api/apiState";
 import { GlobalStyles } from "../constants/styles";
@@ -9,6 +9,7 @@ import type { RootStackParamList } from "../App";
 import { WineTypeBadge } from "../UI/WineTypeBadge";
 import { WINE_REGION_LABELS } from "../constants/wineRegions";
 import { bottleIdentity, bottleStock } from "../components/bottleDisplay";
+import AppHeader from "../UI/AppHeader";
 import Button from "../UI/Button";
 import LoadingOverlay from "../UI/LoadingOverlay";
 import ErrorOverlay from "../UI/ErrorOverlay";
@@ -42,14 +43,21 @@ type BottleDetailProps = NativeStackScreenProps<RootStackParamList, typeof Bottl
 function BottleDetail({ route, navigation }: BottleDetailProps) {
   const bottleId = route.params.id;
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const deleting = useRef(false);
   const { getBottle, deleteBottle } = useBottlesService(bottleId);
 
   async function deleteBottleHandler() {
+    if (deleting.current) return;
+    deleting.current = true;
+    setConfirming(false);
     try {
       await deleteBottle.mutateAsync(bottleId);
       navigation.goBack();
     } catch {
       setError("Cette bouteille n’a pas pu être supprimée.");
+    } finally {
+      deleting.current = false;
     }
   }
 
@@ -111,30 +119,32 @@ function BottleDetail({ route, navigation }: BottleDetailProps) {
           </DetailSection>
         )}
 
-        <Button onPress={() => navigation.navigate(BottlePages.BottleEdit, { id: bottleId })}>
-          Modifier
-        </Button>
-        <Pressable accessibilityRole="button" onPress={deleteBottleHandler} style={styles.deleteButton}>
-          <Text style={styles.actionText}>Supprimer</Text>
-        </Pressable>
+        <View style={styles.actions}>
+          <Button type="secondary" onPress={() => setConfirming(true)}>Supprimer</Button>
+          <Button onPress={() => navigation.navigate(BottlePages.BottleEdit, { id: bottleId })}>
+            Modifier
+          </Button>
+        </View>
+
+        <Modal visible={confirming} transparent animationType="fade" onRequestClose={() => setConfirming(false)}>
+          <View style={styles.modalBackdrop}>
+            <View accessibilityViewIsModal style={[styles.panel, styles.modal]}>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>Supprimer cette bouteille ?</Text>
+              <Text style={styles.regionLabel}>« {title} » sera supprimée définitivement de la vinothèque.</Text>
+              <View style={styles.actions}>
+                <Button type="secondary" size="sm" onPress={() => setConfirming(false)}>Annuler</Button>
+                <Button type="danger" size="sm" onPress={deleteBottleHandler}>Supprimer définitivement</Button>
+              </View>
+            </View>
+          </View>
+        </Modal>
       </ScrollView>
     );
   }
 
   return (
     <View style={styles.screen}>
-      <SafeAreaView edges={["top", "left", "right"]} style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          disabled={deleteBottle.isPending}
-          onPress={() => navigation.goBack()}
-          style={styles.back}
-        >
-          <Image source={require("../assets/bottle-detail-back.png")} style={styles.backIcon} />
-          <Text style={styles.backLabel}>Retour</Text>
-        </Pressable>
-        <Text accessibilityRole="header" style={styles.headerTitle}>Fiche bouteille</Text>
-      </SafeAreaView>
+      <AppHeader title="Fiche bouteille" onBack={deleteBottle.isPending ? undefined : () => navigation.goBack()} />
       <SafeAreaView edges={["left", "right", "bottom"]} style={styles.screen}>
         {content}
       </SafeAreaView>
@@ -146,18 +156,13 @@ export default BottleDetail;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  header: { paddingHorizontal: 24, paddingVertical: 20, gap: 8, backgroundColor: colors.ink },
-  headerTitle: { fontFamily: "PlayfairDisplay", fontSize: 25, color: "#FFFFFF" },
-  back: { alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 },
-  backIcon: { width: 18, height: 18 },
-  backLabel: { color: colors.bgAlt, fontFamily: "DMSansMedium", fontSize: 15 },
   scroll: { flex: 1 },
   content: { alignSelf: "center", width: "100%", maxWidth: 600, padding: 20, gap: 16 },
   panel: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 16 },
   identity: { padding: 20, gap: 12 },
   identityRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   type: { marginLeft: "auto" },
-  vintage: { color: colors.gold, fontFamily: "PlayfairDisplay", fontSize: 25 },
+  vintage: { color: colors.goldText, fontFamily: "PlayfairDisplay", fontSize: 25 },
   name: { color: colors.ink, fontFamily: "PlayfairDisplay", fontSize: 30 },
   origin: { color: colors.ink, fontFamily: "CormorantGaramond", fontSize: 19 },
   region: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
@@ -170,10 +175,11 @@ const styles = StyleSheet.create({
   value: { color: colors.ink, fontFamily: "DMSansMedium", fontSize: 18 },
   tastingNote: {
     flexDirection: "row", paddingHorizontal: 14, paddingVertical: 12, gap: 12,
-    borderWidth: 1, borderColor: colors.border, borderRadius: 12,
+    borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 12,
   },
+  actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 12 },
+  modalBackdrop: { flex: 1, backgroundColor: "rgba(30,26,20,0.5)", justifyContent: "center", padding: 20 },
+  modal: { width: "100%", maxWidth: 460, alignSelf: "center", padding: 20, gap: 16 },
   noteRule: { width: 2, borderRadius: 1, backgroundColor: colors.terracotta },
   noteText: { flex: 1, color: colors.ink, fontFamily: "CormorantGaramond", fontSize: 18 },
-  deleteButton: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  actionText: { color: colors.inkMid, fontFamily: "DMSansMedium", fontSize: 14 },
 });

@@ -1,10 +1,9 @@
-import { FlatList, StyleSheet, Text } from "react-native";
+import { FlatList, StyleSheet } from "react-native";
 import { WineCard } from "./WineCard";
 import { useNavigation } from "@react-navigation/native";
-import { GlobalStyles } from "../constants/styles";
 import { BottlePages } from "../constants/bottlePages";
 
-function BottlesList({ bottles, countLabel }) {
+function BottlesList({ bottles }) {
   const navigation = useNavigation();
 
   function renderBottleItem({ item }) {
@@ -21,7 +20,6 @@ function BottlesList({ bottles, countLabel }) {
       data={bottles}
       renderItem={renderBottleItem}
       keyExtractor={(item) => item.id}
-      ListHeaderComponent={countLabel ? <Text style={styles.count}>{countLabel}</Text> : null}
       contentContainerStyle={styles.content}
     />
   );
@@ -30,6 +28,5 @@ function BottlesList({ bottles, countLabel }) {
 export default BottlesList;
 
 const styles = StyleSheet.create({
-  content: { width: "100%", maxWidth: 600, alignSelf: "center", padding: 20, gap: 16 },
-  count: { fontFamily: "DMSansMedium", fontSize: 14, color: GlobalStyles.colors.inkMid },
+  content: { width: "100%", maxWidth: 600, alignSelf: "center", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20, gap: 16 },
 });

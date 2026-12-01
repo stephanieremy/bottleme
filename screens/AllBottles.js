@@ -23,11 +23,14 @@ function AllBottles({ route, navigation }) {
     ? "Aucune bouteille de ce type dans la cave."
     : archived ? "Aucune bouteille archivée." : "Aucune bouteille dans la cave.";
 
+  const countLabel = archived
+    ? `${count} ${count === 1 ? "vin archivé" : "vins archivés"}`
+    : `${count} ${count === 1 ? "vin" : "vins"}`;
+
   let content = (
     <BottlesOutput
       bottles={visibleBottles}
       fallbackText={emptyMessage}
-      countLabel={`${count} ${count === 1 ? "vin" : "vins"}`}
     />
   );
   if (getAllBottles.isLoading) {
@@ -40,13 +43,14 @@ function AllBottles({ route, navigation }) {
     <View style={styles.screen}>
       <AppHeader title={archived ? "Archives" : "Ma cave"} onBack={archived ? () => navigation.goBack() : undefined} />
       <SafeAreaView edges={archived ? ["left", "right", "bottom"] : ["left", "right"]} style={styles.screen}>
-        {!archived && (
-          <View style={styles.archives}>
+        <View style={styles.toolbar}>
+          <Text style={styles.count}>{!getAllBottles.isLoading && !getAllBottles.isError ? countLabel : null}</Text>
+          {!archived && (
             <Button type="secondary" size="sm" onPress={() => navigation.getParent()?.navigate(BottlePages.Archives, { archived: true })}>
               Archives
             </Button>
-          </View>
-        )}
+          )}
+        </View>
         {wineType && (
           <View style={styles.filter}>
             <Text style={styles.filterLabel}>{WINE_TYPE_LABELS[wineType]}</Text>
@@ -65,7 +69,8 @@ export default AllBottles;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  archives: { alignSelf: "flex-end", marginTop: 12, marginRight: 20 },
+  toolbar: { width: "100%", maxWidth: 600, alignSelf: "center", flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 20, paddingTop: 14 },
+  count: { color: colors.inkMid, fontFamily: "DMSansMedium", fontSize: 14 },
   filter: { paddingHorizontal: 20, paddingTop: 12, flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 },
   filterLabel: { color: colors.ink, fontFamily: "DMSansMedium" },
   clear: { color: colors.actionText, fontFamily: "DMSans", paddingVertical: 14 },

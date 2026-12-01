@@ -2,10 +2,10 @@ import { StyleSheet, Text, View } from "react-native";
 import { GlobalStyles } from "../constants/styles";
 import BottlesList from "./BottleList";
 
-function BottlesOutput({ bottles, fallbackText, countLabel }) {
+function BottlesOutput({ bottles, fallbackText }) {
   let content = <Text style={styles.infoText}>{fallbackText}</Text>;
   if (bottles?.length > 0) {
-    content = <BottlesList bottles={bottles} countLabel={countLabel} />;
+    content = <BottlesList bottles={bottles} />;
   }
   return <View style={styles.container}>{content}</View>;
 }

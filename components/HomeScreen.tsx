@@ -1,4 +1,4 @@
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -69,17 +69,18 @@ export default function HomeScreen({ navigation }: BottomTabScreenProps<BottomTa
           <SectionHeading title="Types de vin" onPress={() => goToCave()} />
           <View style={styles.types}>
             {Object.entries(wineDots).map(([type, icon]) => (
-              <Pressable
+              <TouchableOpacity
                 key={type}
                 accessibilityRole="button"
                 accessibilityLabel={`Voir les vins : ${WINE_TYPE_LABELS[type]}`}
                 onPress={() => goToCave(type)}
-                style={({ pressed }) => [styles.type, pressed && styles.pressed]}
+                activeOpacity={0.8}
+                style={styles.type}
               >
                 <Image source={icon} style={styles.dot} />
                 <Text style={styles.typeName}>{WINE_TYPE_LABELS[type]}</Text>
                 <Text style={styles.typeCount}>{bottles.filter((bottle) => bottle.type === type).length}</Text>
-              </Pressable>
+              </TouchableOpacity>
             ))}
           </View>
           <SectionHeading title="Ajouts récents" onPress={() => goToCave()} />
@@ -107,7 +108,6 @@ const styles = StyleSheet.create({
   link: { fontFamily: "DMSans", fontSize: 12, color: colors.actionText },
   types: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
   type: { width: "32%", padding: 8, minHeight: 72, gap: 4, alignItems: "center", borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 10, backgroundColor: "#FFFFFF" },
-  pressed: { backgroundColor: colors.bgAlt },
   dot: { width: 18, height: 18 },
   typeName: { fontFamily: "DMSans", fontSize: 11, color: colors.ink, textAlign: "center" },
   typeCount: { fontFamily: "DMSans", fontSize: 11, color: colors.inkMid },

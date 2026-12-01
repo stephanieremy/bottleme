@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text } from "react-native";
+import { Image, Pressable, StyleSheet, Text, TouchableOpacity } from "react-native";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BottlePages } from "../constants/bottlePages";
@@ -37,14 +37,15 @@ export default function BottleTabBar({ state, navigation, onAdd }: BottomTabBarP
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={styles.bar}>
       {renderTab(tabs[0])}
-      <Pressable
+      <TouchableOpacity
         accessibilityRole="button"
         accessibilityLabel="Ajouter une bouteille"
         onPress={onAdd}
-        style={({ pressed }) => [styles.add, pressed && styles.pressed]}
+        activeOpacity={0.8}
+        style={styles.add}
       >
         <Image source={require("../assets/nav-add.png")} style={styles.addIcon} />
-      </Pressable>
+      </TouchableOpacity>
       {renderTab(tabs[1])}
     </SafeAreaView>
   );
@@ -57,5 +58,4 @@ const styles = StyleSheet.create({
   icon: { width: 22, height: 22 },
   add: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.terracotta, justifyContent: "center", alignItems: "center" },
   addIcon: { width: 28, height: 28 },
-  pressed: { opacity: 0.8 },
 });

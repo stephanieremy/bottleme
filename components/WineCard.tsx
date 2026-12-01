@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { TouchableOpacity, StyleSheet, Text, View } from "react-native";
 import { WineTypeBadge } from "../UI/WineTypeBadge";
 import type { Bottle } from "../api/schema";
 import { GlobalStyles } from "../constants/styles";
@@ -11,10 +11,11 @@ export function WineCard({ bottle, onPress }: { bottle: Bottle; onPress: () => v
   const stock = bottleStock(bottle);
 
   return (
-    <Pressable
+    <TouchableOpacity
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      activeOpacity={0.8}
+      style={styles.card}
     >
       <View style={styles.heading}>
         <Text style={styles.title}>{title}</Text>
@@ -29,7 +30,7 @@ export function WineCard({ bottle, onPress }: { bottle: Bottle; onPress: () => v
           </View>
         )}
       </View>
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
@@ -43,7 +44,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 16,
   },
-  pressed: { backgroundColor: colors.bgAlt },
   heading: { flexDirection: "row", gap: 12, alignItems: "baseline", flexWrap: "wrap" },
   title: { flexGrow: 1, flexShrink: 1, flexBasis: 140, fontFamily: "PlayfairDisplay", fontSize: 22, color: colors.ink },
   vintage: { fontFamily: "PlayfairDisplay", fontSize: 21, color: colors.goldText },

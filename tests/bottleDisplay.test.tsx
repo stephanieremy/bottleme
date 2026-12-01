@@ -3,6 +3,9 @@ import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { StyleSheet } from "react-native";
+import Button from "../UI/Button";
+import HomeScreen from "../components/HomeScreen";
 import type { ComponentProps } from "react";
 import type { Bottle } from "../api/schema";
 import { WineCard } from "../components/WineCard";
@@ -188,4 +191,54 @@ test("the navigation places an accessible add button between Home and Cellar", (
   assert.match(html, /<div(?=[^>]*role="tab")(?=[^>]*aria-selected="true")[^>]*>/);
   const add = html.indexOf('aria-label="Ajouter une bouteille"');
   assert.ok(html.indexOf(">Accueil<") < add && add < html.indexOf(">Cave<") && add >= 0);
+  const control = controlStyle(html, "Ajouter une bouteille");
+  assert.match(control, /width:48px/);
+  assert.match(control, /height:48px/);
+  assert.match(control, /background-color:(?:#c4522a|rgba?\(196,82,42)/i);
+});
+
+function controlStyle(html: string, label?: string) {
+  const openingTag = html.match(/<(?:button|div)(?=[^>]*role="button")[^>]*>/g)
+    ?.find((tag) => !label || tag.includes(`aria-label="${label}"`));
+  assert.ok(openingTag, "Expected the interactive control to render");
+
+  // React Native Web is the renderer, but the test runner uses NativeWind's native interop.
+  const sheet = (StyleSheet as unknown as { getSheet: () => { textContent: string } }).getSheet().textContent;
+  const classes = openingTag.match(/class="([^"]*)"/)?.[1].split(" ") ?? [];
+  const rules = classes.flatMap((name) =>
+    [...sheet.matchAll(new RegExp(`\\.${name}\\{([^}]*)\\}`, "g"))].map((match) => match[1]),
+  );
+  return [openingTag.match(/style="([^"]*)"/)?.[1], ...rules].join(";");
+}
+
+test("native interop preserves the primary fill and secondary outline", () => {
+  const noop = () => {};
+  const primary = controlStyle(renderToStaticMarkup(<Button onPress={noop}>Suivant</Button>));
+  const secondary = controlStyle(renderToStaticMarkup(<Button type="secondary" onPress={noop}>Annuler</Button>));
+  assert.match(primary, /background-color:(?:#c4522a|rgba?\(196,82,42)/i);
+  assert.match(primary, /min-height:48px/);
+  assert.match(secondary, /border-(?:top-)?color:(?:#887a56|rgba?\(136,122,86)/i);
+});
+
+test("native interop preserves the visible cellar card surface", () => {
+  const card = controlStyle(renderCard(completeBottle));
+  assert.match(card, /background-color:(?:#fdfaf5|rgba?\(253,250,245)/i);
+  assert.match(card, /border-(?:top-)?color:(?:#887a56|rgba?\(136,122,86)/i);
+  assert.match(card, /padding(?:-top|-block)?:20px/);
+});
+
+test("native interop preserves the width and outline of the home wine tiles", () => {
+  const client = new QueryClient();
+  client.setQueryData(["bottles", { archived: false }], [completeBottle]);
+  const html = renderToStaticMarkup(
+    <QueryClientProvider client={client}>
+      <SafeAreaProvider initialMetrics={metrics}>
+        <HomeScreen navigation={{} as ComponentProps<typeof HomeScreen>["navigation"]}
+          route={{ key: "home", name: "Accueil" }} />
+      </SafeAreaProvider>
+    </QueryClientProvider>,
+  );
+  const tile = controlStyle(html, "Voir les vins : Rouge");
+  assert.match(tile, /width:32%/);
+  assert.match(tile, /border-(?:top-)?color:(?:#887a56|rgba?\(136,122,86)/i);
 });

@@ -1,6 +1,9 @@
-import { Text, TextInput, View } from "react-native";
+import { useState } from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { TextInputProps } from "react-native";
 import { GlobalStyles } from "../constants/styles";
+
+const { colors } = GlobalStyles;
 
 type InputProps = {
   label: string;
@@ -9,42 +12,38 @@ type InputProps = {
   inputProps: TextInputProps;
 };
 
-function Input({ label, isValid = true, errorText, inputProps }: InputProps) {
-  const fontClasses = inputProps?.multiline
-    ? "font-[DMSans] text-base leading-6"
-    : "font-[DMSans] text-[0.9375rem]";
-
-  const borderBgClasses = !isValid
-    ? "border-error bg-errorMuted"
-    : "border-border bg-surface";
-
+export default function Input({ label, isValid = true, errorText, inputProps }: InputProps) {
+  const [focused, setFocused] = useState(false);
+  const { style, onFocus, onBlur, multiline, ...fieldProps } = inputProps;
   return (
-    <View className="mb-4">
-      {label && (
-        <Text
-          className={`font-[DMSans] text-[0.6875rem] font-medium uppercase tracking-[0.0625rem] mb-2 ${
-            isValid ? "text-inkMid" : "text-error"
-          }`}
-        >
-          {label}
-        </Text>
-      )}
+    <View style={styles.group}>
+      <Text style={[styles.label, !isValid && styles.error]}>{label}</Text>
       <TextInput
-        className={`rounded-xl border-[0.09375rem] py-3 px-4 text-ink ${fontClasses} ${borderBgClasses} ${
-          inputProps?.multiline ? "min-h-[5.625rem]" : ""
-        }`}
-        style={inputProps?.multiline ? { textAlignVertical: "top" } : undefined}
         accessibilityLabel={label}
-        placeholderTextColor={GlobalStyles.colors.inkMid}
-        {...inputProps}
+        placeholderTextColor={colors.inkLight}
+        {...fieldProps}
+        multiline={multiline}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+        style={[styles.control, multiline && styles.multiline, focused && styles.focus, !isValid && styles.invalid, style]}
       />
-      {!isValid && errorText && (
-        <Text className="font-[DMSans] text-xs text-error mt-1">
-          {errorText}
-        </Text>
-      )}
+      {!isValid && errorText && <Text accessibilityRole="alert" style={styles.error}>{errorText}</Text>}
     </View>
   );
 }
 
-export default Input;
+const styles = StyleSheet.create({
+  group: { marginBottom: 14, gap: 6 },
+  label: { fontFamily: "DMSansMedium", fontSize: 13, color: colors.inkMid },
+  control: { minHeight: 52, borderWidth: 1.5, borderColor: colors.borderStrong, borderRadius: 12, padding: 12, backgroundColor: colors.bg, color: colors.ink, fontFamily: "DMSans", fontSize: 15 },
+  multiline: { minHeight: 80, textAlignVertical: "top" },
+  focus: { backgroundColor: colors.surface, borderColor: colors.terracotta },
+  invalid: { backgroundColor: colors.errorMuted, borderColor: colors.error },
+  error: { color: colors.error, fontFamily: "DMSans", fontSize: 13 },
+});

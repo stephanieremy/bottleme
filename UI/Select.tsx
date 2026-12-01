@@ -1,71 +1,78 @@
 import { useState } from "react";
-import { View, Text, Pressable, Modal, FlatList } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { FlatList, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { GlobalStyles } from "../constants/styles";
 
-function Select({ label, value, options, onSelect, placeholder }) {
+const { colors } = GlobalStyles;
+
+type Option<T> = T | { label: string; value: T };
+
+export default function Select<T extends string | number>({ label, value, options, onSelect, placeholder, error }: {
+  label: string;
+  value: T | null | undefined;
+  options: readonly Option<T>[];
+  onSelect: (value: T) => void;
+  placeholder: string;
+  error?: string;
+}) {
   const [open, setOpen] = useState(false);
-
-  // Gère les deux cas : objets { label, value } ou simples valeurs
-  const getLabel = (item) => (item?.label ? item.label : item?.toString());
-  const getValue = (item) => (item?.value ? item.value : item);
-
-  // Affiche le label correspondant à la valeur sélectionnée
-  const displayValue = options
-    .map(getLabel)
-    .find((_, i) => getValue(options[i]) === value);
+  const getLabel = (item: Option<T>) => typeof item === "object" ? item.label : String(item);
+  const getValue = (item: Option<T>) => typeof item === "object" ? item.value : item;
+  const selected = options.find((item) => getValue(item) === value);
+  const display = selected === undefined ? placeholder : getLabel(selected);
 
   return (
-    <View className="mb-4">
-      {label && (
-        <Text className="font-[DMSans] text-[0.6875rem] font-medium uppercase tracking-[0.0625rem] mb-2 text-inkMid">
-          {label}
-        </Text>
-      )}
-
+    <View style={styles.group}>
+      <Text style={[styles.label, error && styles.error]}>{label}</Text>
       <Pressable
-        className="bg-surface border-[0.09375rem] border-border rounded-xl py-3 px-4 flex-row justify-between items-center"
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityValue={{ text: displayValue ?? placeholder }}
+        accessibilityState={{ expanded: open }}
+        accessibilityValue={{ text: display }}
         onPress={() => setOpen(true)}
+        style={[styles.control, error && styles.invalid]}
       >
-        <Text
-          className={`font-[DMSans] text-[0.9375rem] ${displayValue ? "text-ink" : "text-inkMid"}`}
-        >
-          {displayValue ?? placeholder}
-        </Text>
-        <Ionicons name="chevron-down" size={16} color={GlobalStyles.colors.terracotta} />
+        <Text style={[styles.value, selected === undefined && styles.placeholder]}>{display}</Text>
+        <Text style={styles.chevron}>›</Text>
       </Pressable>
-
+      {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable
-          className="flex-1 bg-ink/40 justify-center p-6"
-          onPress={() => setOpen(false)}
-        >
-          <View className="bg-surface rounded-2xl border border-border max-h-[18.75rem] overflow-hidden">
+        <View style={styles.overlay}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Fermer la liste" onPress={() => setOpen(false)} style={StyleSheet.absoluteFill} />
+          <View style={styles.menu} accessibilityViewIsModal>
             <FlatList
               data={options}
-              keyExtractor={(item) => getValue(item).toString()}
+              keyExtractor={(item) => String(getValue(item))}
               renderItem={({ item }) => (
                 <Pressable
-                  className="py-3.5 px-5 border-b border-bgAlt"
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: getValue(item) === value }}
+                  style={styles.option}
                   onPress={() => {
                     onSelect(getValue(item));
                     setOpen(false);
                   }}
                 >
-                  <Text className="font-[DMSans] text-[0.9375rem] text-ink">
-                    {getLabel(item)}
-                  </Text>
+                  <Text style={styles.value}>{getLabel(item)}</Text>
                 </Pressable>
               )}
             />
           </View>
-        </Pressable>
+        </View>
       </Modal>
     </View>
   );
 }
 
-export default Select;
+const styles = StyleSheet.create({
+  group: { marginBottom: 14, gap: 6 },
+  label: { fontFamily: "DMSansMedium", fontSize: 13, color: colors.inkMid },
+  control: { minHeight: 48, borderWidth: 1.5, borderColor: colors.borderStrong, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 12 },
+  value: { flexShrink: 1, fontFamily: "DMSans", fontSize: 15, color: colors.ink },
+  placeholder: { color: colors.inkLight },
+  chevron: { marginLeft: "auto", color: colors.inkMid, fontSize: 24 },
+  invalid: { borderColor: colors.error, backgroundColor: colors.errorMuted },
+  error: { color: colors.error, fontFamily: "DMSans", fontSize: 13 },
+  overlay: { flex: 1, backgroundColor: "rgba(30,26,20,0.5)", justifyContent: "center", padding: 24 },
+  menu: { maxHeight: 300, backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.borderStrong, overflow: "hidden" },
+  option: { minHeight: 48, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border },
+});

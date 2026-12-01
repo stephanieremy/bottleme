@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GlobalStyles } from "../constants/styles";
+import AppHeader from "../UI/AppHeader";
 import BottleForm from "../components/BottleForm";
 import { useBottlesService } from "../api/apiState";
 
@@ -34,11 +35,8 @@ function ManageBottle({ navigation }) {
   }
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <View style={styles.header}>
-        <Text style={styles.brand}>VINOTHÈQUE</Text>
-        <Text accessibilityRole="header" style={styles.title}>Ajouter une bouteille</Text>
-      </View>
+    <View style={styles.screen}>
+      <AppHeader title="Ajouter une bouteille" />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.formPanel}
@@ -58,7 +56,7 @@ function ManageBottle({ navigation }) {
           />
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -66,14 +64,8 @@ export default ManageBottle;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.headerBg },
-  header: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, gap: 4 },
-  brand: { color: colors.gold, fontFamily: "CormorantGaramond", fontSize: 24 },
-  title: { color: colors.border, fontFamily: "PlayfairDisplayBlack", fontSize: 22 },
   formPanel: {
     flex: 1,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    overflow: "hidden",
     backgroundColor: colors.bg,
   },
   content: {

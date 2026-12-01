@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import type { ComponentProps } from "react";
+import type { Bottle } from "../api/schema";
+import { WineCard } from "../components/WineCard";
+import BottleDetail from "../screens/BottleDetail";
+
+const essentialBottle: Bottle = {
+  id: "essential",
+  name: "Domaine du Coteau",
+  appellation: "",
+  vintage: 2022,
+  type: "WHITE",
+  creationDate: new Date("2026-01-01"),
+};
+
+const completeBottle: Bottle = {
+  ...essentialBottle,
+  id: "complete",
+  cuvee: "Les Hautes Terrasses",
+  name: "Domaine des Amandiers",
+  appellation: "Terrasses du Larzac",
+  vintage: 2018,
+  type: "RED",
+  region: "OTHER",
+  customRegion: "Vaud",
+  quantity: 3,
+  price: 28.5,
+  score: 92,
+  notes: "Finale longue et précise.",
+};
+
+const metrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 0, right: 0, bottom: 0, left: 0 },
+};
+
+function renderDetail(bottle: Bottle) {
+  const client = new QueryClient();
+  client.setQueryData(["bottles", bottle.id], bottle);
+  type DetailProps = ComponentProps<typeof BottleDetail>;
+  const route: DetailProps["route"] = {
+    key: "detail",
+    name: "BottleDetail",
+    params: { id: bottle.id },
+  };
+  const navigation = {} as DetailProps["navigation"];
+
+  return renderToStaticMarkup(
+    <QueryClientProvider client={client}>
+      <SafeAreaProvider initialMetrics={metrics}>
+        <BottleDetail route={route} navigation={navigation} />
+      </SafeAreaProvider>
+    </QueryClientProvider>,
+  );
+}
+
+function renderCard(bottle: Bottle) {
+  return renderToStaticMarkup(<WineCard bottle={bottle} onPress={() => {}} />);
+}
+
+function assertFields(html: string, fields: string[]) {
+  for (const field of fields) {
+    assert.ok(html.includes(`>${field}<`), `Expected visible text: ${field}`);
+  }
+}
+
+function assertMissingFields(html: string, fields: string[]) {
+  for (const field of fields) {
+    assert.ok(!html.includes(field), `Expected text to be omitted: ${field}`);
+  }
+}
+
+test("a cellar card displays the wine identity and available stock", () => {
+  const card = renderCard(completeBottle);
+  assertFields(card, [
+    "Les Hautes Terrasses", "Domaine des Amandiers · Terrasses du Larzac",
+    "2018", "Rouge", "3 bouteilles",
+  ]);
+  assertMissingFields(card, ["Vaud", "28,50", "92 / 100", "Finale longue et précise."]);
+});
+
+test("a legacy card displays the producer and one bottle without an empty origin", () => {
+  const card = renderCard(essentialBottle);
+  assertFields(card, ["Domaine du Coteau", "2022", "Blanc", "1 bouteille"]);
+  assertMissingFields(card, [" · ", "undefined", "null"]);
+});
+
+test("a full detail displays the custom region, stock, price, score and tasting notes", () => {
+  assertFields(renderDetail(completeBottle), [
+    "Les Hautes Terrasses", "Domaine des Amandiers · Terrasses du Larzac",
+    "2018", "Rouge", "Vaud", "En cave", "Stock", "3 bouteilles",
+    "Prix par bouteille", "28,50", "Dégustation", "92 / 100", "Finale longue et précise.",
+  ]);
+});
+
+test("a sparse detail omits empty optional fields and sections", () => {
+  const detail = renderDetail({
+    ...essentialBottle,
+    cuvee: " ",
+    appellation: " ",
+    region: "OTHER",
+    customRegion: " ",
+    notes: " ",
+  });
+  assertFields(detail, ["Domaine du Coteau", "2022", "Blanc", "Stock", "1 bouteille"]);
+  assertMissingFields(detail, [" · ", ">OTHER<", "Prix par bouteille", "Dégustation", "undefined", "null"]);
+});
+
+test("an appellation remains visible when there is no cuvée", () => {
+  const bottle = { ...essentialBottle, appellation: "Commugny" };
+  for (const render of [renderCard, renderDetail]) {
+    const html = render(bottle);
+    assertFields(html, ["Domaine du Coteau", "Commugny"]);
+    assertMissingFields(html, [" · "]);
+  }
+});
+
+test("an archived detail and card retain the explicit zero values", () => {
+  const bottle = { ...essentialBottle, archived: true, quantity: 0, price: 0, score: 0 };
+  assertFields(renderCard(bottle), ["0 bouteilles"]);
+  assertFields(renderDetail(bottle), ["Archives", "0 bouteilles", "0,00", "0 / 100"]);
+});
+
+test("a tasting section can show a note without a numerical score", () => {
+  const html = renderDetail({ ...essentialBottle, notes: "Finale florale.", region: "RHONE_NORTH" });
+  assertFields(html, ["Rhône Nord", "Dégustation", "Finale florale."]);
+  assertMissingFields(html, ["/ 100"]);
+});

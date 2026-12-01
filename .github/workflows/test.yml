@@ -2,7 +2,7 @@ name: Bottle display tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, "feat/bottleme-ux-*"]
 
 permissions:
   contents: read

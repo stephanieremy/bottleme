@@ -7,6 +7,8 @@ import type { ComponentProps } from "react";
 import type { Bottle } from "../api/schema";
 import { WineCard } from "../components/WineCard";
 import BottleDetail from "../screens/BottleDetail";
+import BottleEdit from "../screens/BottleEdit";
+import BottleTabBar from "../UI/BottleTabBar";
 
 const essentialBottle: Bottle = {
   id: "essential",
@@ -129,4 +131,61 @@ test("a tasting section can show a note without a numerical score", () => {
   const html = renderDetail({ ...essentialBottle, notes: "Finale florale.", region: "RHONE_NORTH" });
   assertFields(html, ["Rhône Nord", "Dégustation", "Finale florale."]);
   assertMissingFields(html, ["/ 100"]);
+});
+
+test("bottle details expose modify and delete as labeled buttons", () => {
+  const html = renderDetail(completeBottle);
+  assert.match(html, /role="button"[^>]*>[^]*?<[^>]*>Supprimer</);
+  assert.match(html, /role="button"[^>]*>[^]*?<[^>]*>Modifier</);
+  assertMissingFields(html, ["Supprimer définitivement"]);
+});
+
+test("a tasting editor exposes zero stock, its archive notice and save controls", () => {
+  const bottle = { ...essentialBottle, quantity: 0, notes: "Finale florale." };
+  const client = new QueryClient();
+  client.setQueryData(["bottles", bottle.id], bottle);
+  type EditProps = ComponentProps<typeof BottleEdit>;
+  const html = renderToStaticMarkup(
+    <QueryClientProvider client={client}>
+      <SafeAreaProvider initialMetrics={metrics}>
+        <BottleEdit
+          route={{ key: "edit", name: "BottleEdit", params: { id: bottle.id } }}
+          navigation={{} as EditProps["navigation"]}
+        />
+      </SafeAreaProvider>
+    </QueryClientProvider>,
+  );
+  assertFields(html, ["Modifier la dégustation", "0", "Cette bouteille sera archivée à l’enregistrement.", "Annuler", "Enregistrer la dégustation"]);
+  assert.match(html, /aria-label="Réduire la quantité"/);
+  assert.match(html, /aria-label="Augmenter la quantité"/);
+  assert.ok(html.includes("Finale florale."));
+});
+
+test("the navigation places an accessible add button between Home and Cellar", () => {
+  type TabBarProps = ComponentProps<typeof BottleTabBar>;
+  const state = {
+    key: "tabs",
+    type: "tab",
+    index: 1,
+    stale: false,
+    history: [],
+    routeNames: ["Accueil", "Cave"],
+    routes: [{ key: "home", name: "Accueil" }, { key: "cellar", name: "Cave" }],
+  } as TabBarProps["state"];
+
+  const html = renderToStaticMarkup(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <BottleTabBar
+        state={state}
+        navigation={{} as TabBarProps["navigation"]}
+        descriptors={{}}
+        insets={metrics.insets}
+        onAdd={() => {}}
+      />
+    </SafeAreaProvider>,
+  );
+  assert.match(html, /<div(?=[^>]*role="tab")(?=[^>]*aria-selected="false")[^>]*>/);
+  assert.match(html, /<div(?=[^>]*role="tab")(?=[^>]*aria-selected="true")[^>]*>/);
+  const add = html.indexOf('aria-label="Ajouter une bouteille"');
+  assert.ok(html.indexOf(">Accueil<") < add && add < html.indexOf(">Cave<") && add >= 0);
 });

@@ -1,5 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import AppHeader from "../UI/AppHeader";
+import Button from "../UI/Button";
+import { BottlePages } from "../constants/bottlePages";
 import BottlesOutput from "../components/BottleOutput";
 import LoadingOverlay from "../UI/LoadingOverlay";
 import ErrorOverlay from "../UI/ErrorOverlay";
@@ -35,11 +38,15 @@ function AllBottles({ route, navigation }) {
 
   return (
     <View style={styles.screen}>
-      <SafeAreaView edges={["top", "left", "right"]} style={styles.header}>
-        <Text style={styles.brand}>Vinothèque</Text>
-        <Text accessibilityRole="header" style={styles.title}>{archived ? "Archives" : "Ma cave"}</Text>
-      </SafeAreaView>
-      <SafeAreaView edges={["left", "right"]} style={styles.screen}>
+      <AppHeader title={archived ? "Archives" : "Ma cave"} onBack={archived ? () => navigation.goBack() : undefined} />
+      <SafeAreaView edges={archived ? ["left", "right", "bottom"] : ["left", "right"]} style={styles.screen}>
+        {!archived && (
+          <View style={styles.archives}>
+            <Button type="secondary" size="sm" onPress={() => navigation.getParent()?.navigate(BottlePages.Archives, { archived: true })}>
+              Archives
+            </Button>
+          </View>
+        )}
         {wineType && (
           <View style={styles.filter}>
             <Text style={styles.filterLabel}>{WINE_TYPE_LABELS[wineType]}</Text>
@@ -58,10 +65,8 @@ export default AllBottles;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  header: { backgroundColor: colors.ink, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 20, gap: 8 },
-  brand: { color: colors.bgAlt, fontFamily: "CormorantGaramond", fontSize: 25 },
-  title: { color: "#FFFFFF", fontFamily: "PlayfairDisplay", fontSize: 25 },
+  archives: { alignSelf: "flex-end", marginTop: 12, marginRight: 20 },
   filter: { paddingHorizontal: 20, paddingTop: 12, flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 },
   filterLabel: { color: colors.ink, fontFamily: "DMSansMedium" },
-  clear: { color: colors.terracotta, fontFamily: "DMSans", paddingVertical: 14 },
+  clear: { color: colors.actionText, fontFamily: "DMSans", paddingVertical: 14 },
 });

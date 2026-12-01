@@ -5,5 +5,4 @@ export const BottlePages = {
   ManageBottle: "ManageBottle",
   BottleDetail: "BottleDetail",
   BottleEdit: "BottleEdit",
-  Add: "Add",
 } as const;

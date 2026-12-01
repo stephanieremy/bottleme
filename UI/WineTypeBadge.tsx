@@ -18,20 +18,23 @@ const TYPE_STYLES: Record<string, { backgroundColor: string; color: string }> = 
   SPARKLING: { backgroundColor: "#C4E0D0", color: "#3D7A58" },
 };
 
-export function WineTypeBadge({ type }: { type: string }) {
+export function WineTypeBadge({ type, size = "compact" }: {
+  type: string;
+  size?: "compact" | "regular";
+}) {
   const style = TYPE_STYLES[type];
 
   if (!style) return null;
 
   return (
     <View
-      className="py-[0.1875rem] px-2.5 rounded-full"
+      className={size === "regular" ? "py-1 px-3.5 rounded-full" : "py-[0.1875rem] px-2.5 rounded-full"}
       style={{ backgroundColor: style.backgroundColor }}
     >
       <Text
         numberOfLines={1}
         ellipsizeMode="tail"
-        className="font-[DMSansMedium] text-[0.625rem] uppercase tracking-[0.03125rem]"
+        className={size === "regular" ? "font-[DMSans] text-xs" : "font-[DMSansMedium] text-[0.625rem] uppercase tracking-[0.03125rem]"}
         style={{ color: style.color }}
       >
         {WINE_TYPE_LABELS[type]}

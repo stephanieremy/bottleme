@@ -1,44 +1,66 @@
-import { Pressable, View, Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { WineTypeBadge } from "../UI/WineTypeBadge";
-import { BadgeInfo } from "../UI/BadgeInfo";
 import type { Bottle } from "../api/schema";
-import { WINE_REGION_LABELS } from "../constants/wineRegions";
+import { GlobalStyles } from "../constants/styles";
+import { bottleIdentity, bottleStock } from "./bottleDisplay";
+
+const { colors } = GlobalStyles;
 
 export function WineCard({ bottle, onPress }: { bottle: Bottle; onPress: () => void }) {
-  const region = bottle.region === "OTHER"
-    ? bottle.customRegion ?? WINE_REGION_LABELS.OTHER
-    : WINE_REGION_LABELS[bottle.region ?? ""];
+  const { title, origin } = bottleIdentity(bottle);
+  const stock = bottleStock(bottle);
+
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} className="bg-surface rounded-2xl border border-border px-[0.875rem] py-[0.625rem] flex-row gap-3 items-start">
-      <View className="items-start gap-[0.3125rem] w-[4.375rem] justify-start">
-        <Text className="font-[PlayfairDisplayBlack] text-[1.375rem] text-gold">
-          {bottle?.vintage}
-        </Text>
-        <WineTypeBadge type={bottle?.type} />
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+    >
+      <View style={styles.heading}>
+        <Text style={styles.title}>{title}</Text>
+        {!!bottle.vintage && <Text style={styles.vintage}>{bottle.vintage}</Text>}
       </View>
-      <View className="flex-1 gap-3 justify-start">
-        <Text className="font-[PlayfairDisplay] text-[0.9375rem] text-ink shrink flex-wrap pt-[0.375rem]">
-          {bottle.cuvee || bottle.name}
-        </Text>
-        <Text className="font-[CormorantGaramond] italic text-xs text-inkMid">
-          {bottle.cuvee ? `${bottle.name} · ${bottle.appellation}` : bottle.appellation}
-        </Text>
-        <View className="flex-row gap-[0.4375rem] flex-wrap">
-          {region && <BadgeInfo type="region">{region}</BadgeInfo>}
-          <BadgeInfo type="quantity">×{bottle.quantity ?? 1} bout.</BadgeInfo>
-          {bottle.price != null && <BadgeInfo type="price">{bottle?.price}€</BadgeInfo>}
-        </View>
+      {!!origin && <Text style={styles.origin}>{origin}</Text>}
+      <View style={styles.footer}>
+        <WineTypeBadge type={bottle.type} size="regular" />
+        {stock && (
+          <View style={styles.stock}>
+            <Text style={styles.stockLabel}>{stock}</Text>
+          </View>
+        )}
       </View>
-      {bottle.score != null && (
-        <View className="items-center justify-start">
-          <Text className="font-[PlayfairDisplayBlack] text-[1.625rem] text-gold">
-            {bottle.score}
-          </Text>
-          <Text className="font-[DMSans] text-[0.625rem] text-inkLight uppercase tracking-[0.0625rem]">
-            Points
-          </Text>
-        </View>
-      )}
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    minHeight: 128,
+    padding: 20,
+    gap: 12,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: 16,
+  },
+  pressed: { backgroundColor: colors.bgAlt },
+  heading: { flexDirection: "row", gap: 12, alignItems: "baseline" },
+  title: { flex: 1, fontFamily: "PlayfairDisplay", fontSize: 22, color: colors.ink },
+  vintage: { fontFamily: "PlayfairDisplay", fontSize: 21, color: colors.gold },
+  origin: { fontFamily: "DMSans", fontSize: 14, color: colors.inkMid },
+  footer: {
+    marginTop: "auto",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+  },
+  stock: {
+    marginLeft: "auto",
+    backgroundColor: colors.sageMuted,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  stockLabel: { fontFamily: "DMSansMedium", color: colors.ink, fontSize: 13 },
+});

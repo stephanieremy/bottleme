@@ -77,7 +77,7 @@ function BottlesOverview() {
         component={AllBottles}
         initialParams={{ archived: false }}
         options={{
-          title: "Ma cave",
+          headerShown: false,
           tabBarLabel: "Cave",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="archive-outline" color={color} size={size} />
@@ -112,7 +112,7 @@ function BottlesOverview() {
         component={AllBottles}
         initialParams={{ archived: true }}
         options={{
-          title: "Archives",
+          headerShown: false,
           tabBarLabel: "Archives",
           tabBarItemStyle: [styles.tabItem, styles.archiveSlot],
           tabBarIcon: ({ color, size }) => (
@@ -159,6 +159,7 @@ export default function App() {
           <Stack.Screen
             name={BottlePages.BottleDetail}
             component={BottleDetail}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name={BottlePages.BottleEdit}

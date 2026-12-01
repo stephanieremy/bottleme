@@ -7,8 +7,11 @@ export const GlobalStyles = {
     surfaceUp: "#F0E8D8",
     // Borders
     border: "#DDD4C0",
-    borderStrong: "#C4B89A",
+    borderStrong: "#887A56",
     // Main colors
+    actionText: "#AA441F",
+    goldText: "#8A6522",
+    sageText: "#2C6446",
     terracotta: "#C4522A",
     terraMuted: "#E8C4AD",
     gold: "#A67C2E",
@@ -20,7 +23,7 @@ export const GlobalStyles = {
     // Text
     ink: "#1E1A14",
     inkMid: "#6B5F4E",
-    inkLight: "#A89880",
+    inkLight: "#736652",
     // Error
     error: "#B83020",
     errorMuted: "#F5DDD8",

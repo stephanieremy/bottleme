@@ -1,257 +1,115 @@
-import React, { useMemo } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  Image,
-  TouchableOpacity,
-  ActivityIndicator,
-} from "react-native";
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { SafeAreaView } from "react-native-safe-area-context";
 import type { BottomTabsParamList, RootStackParamList } from "../App";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
+import AppHeader from "../UI/AppHeader";
+import ErrorOverlay from "../UI/ErrorOverlay";
 import { WINE_TYPE_LABELS } from "../UI/WineTypeBadge";
 import { useBottlesService } from "../api/apiState";
-import { Bottle } from "../api/schema";
 import { BottlePages } from "../constants/bottlePages";
+import { GlobalStyles } from "../constants/styles";
+import { WineCard } from "./WineCard";
 
-const WINE_TYPE_CONFIG: Record<
-  Bottle["type"],
-  { color: string; borderColor?: string }
-> = {
-  RED: { color: "#8B1A1A" },
-  WHITE: { color: "#EDD87A", borderColor: "#C8A845" },
-  PINK: { color: "#E8A0A0" },
-  SPARKLING: { color: "#B8D9C8", borderColor: "#7CB39A" },
-  CHAMPAGNE: { color: "#F5D060", borderColor: "#C9A120" },
-  SWEET: { color: "#C4956A" },
+const { colors } = GlobalStyles;
+const wineDots = {
+  RED: require("../assets/wine-red.png"),
+  WHITE: require("../assets/wine-white.png"),
+  PINK: require("../assets/wine-rose.png"),
+  SPARKLING: require("../assets/wine-sparkling.png"),
+  CHAMPAGNE: require("../assets/wine-champagne.png"),
+  SWEET: require("../assets/wine-sweet.png"),
 };
 
-export default function HomeScreen({ navigation }: BottomTabScreenProps<BottomTabsParamList>) {
-  const insets = useSafeAreaInsets();
+function SectionHeading({ title, onPress }: { title: string; onPress: () => void }) {
+  return (
+    <View style={styles.sectionHeading}>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>{title}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Voir tout, ${title}`} onPress={onPress} style={styles.seeAll}>
+        <Text style={styles.link}>Voir tout</Text>
+      </Pressable>
+    </View>
+  );
+}
 
+export default function HomeScreen({ navigation }: BottomTabScreenProps<BottomTabsParamList, typeof BottlePages.Accueil>) {
   const { getAllBottles } = useBottlesService(undefined, false);
-  const bottles: Bottle[] = getAllBottles.data ?? [];
-  const isLoading = getAllBottles.isLoading;
+  const bottles = getAllBottles.data ?? [];
+  const recent = [...bottles].sort((a, b) => new Date(b.creationDate ?? 0).getTime() - new Date(a.creationDate ?? 0).getTime()).slice(0, 4);
+  const stats = [
+    { label: "bouteilles", total: bottles.reduce((sum, bottle) => sum + (bottle.quantity ?? 1), 0), color: colors.terraMuted },
+    { label: "appellations", total: new Set(bottles.map((bottle) => bottle.appellation).filter(Boolean)).size, color: colors.goldMuted },
+    { label: "régions", total: new Set(bottles.map((bottle) => bottle.region === "OTHER" ? bottle.customRegion : bottle.region).filter(Boolean)).size, color: colors.sageMuted },
+  ];
 
-  const stats = useMemo(
-    () => ({
-      total: bottles.reduce((sum, b) => sum + (b.quantity ?? 1), 0),
-      appellations: new Set(bottles.map((b) => b.appellation).filter(Boolean))
-        .size,
-      regions: new Set(bottles.map((b) => b.region).filter(Boolean)).size,
-    }),
-    [bottles],
-  );
-
-  const typeCounts = useMemo(
-    () =>
-      bottles.reduce<Partial<Record<Bottle["type"], number>>>((acc, b) => {
-        acc[b.type] = (acc[b.type] ?? 0) + 1;
-        return acc;
-      }, {}),
-    [bottles],
-  );
-
-  const recentBottles = useMemo(
-    () =>
-      [...bottles]
-        .sort(
-          (a, b) =>
-            new Date(b.creationDate ?? 0).getTime() -
-            new Date(a.creationDate ?? 0).getTime(),
-        )
-        .slice(0, 4),
-    [bottles],
-  );
-
-  const goToCave = (wineType: string | null = null) =>
-    navigation.navigate(BottlePages.Cave, { wineType });
-
-  const goToBottle = (id: string) => {
-    navigation.getParent<NativeStackNavigationProp<RootStackParamList>>()
-      ?.navigate(BottlePages.BottleDetail, { id });
-  };
+  const goToCave = (wineType: string | null = null) => navigation.navigate(BottlePages.Cave, { wineType });
+  const goToBottle = (id: string) => navigation.getParent<NativeStackNavigationProp<RootStackParamList>>()
+    ?.navigate(BottlePages.BottleDetail, { id });
 
   return (
-    <ScrollView
-      className="flex-1 bg-homeBg"
-      contentContainerStyle={{ flexGrow: 1 }}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* ── En-tête sombre ── */}
-      <View
-        className="bg-homeBg px-5 pb-5"
-        style={{ paddingTop: insets.top + 8 }}
-      >
-        <View className="flex-row justify-between items-center mb-4">
-          <Image
-            source={require("../assets/icon.png")}
-            className="w-[2.125rem] h-[2.125rem] rounded-full"
-          />
-          <View className="flex-row items-center gap-3">
-            <Ionicons
-              name="notifications-outline"
-              size={22}
-              color="rgba(255,255,255,0.55)"
-            />
-            <View className="w-[1.875rem] h-[1.875rem] rounded-full bg-gold items-center justify-center">
-              <Text className="text-white font-[DMSans] text-[0.6875rem]">
-                SR
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        <Text className="text-white font-[CormorantGaramond] text-[1.75rem] mb-[1.125rem]">
-          Bonjour, Stéphanie
-        </Text>
-
-        {isLoading ? (
-          <ActivityIndicator
-            color="#C4522A"
-            size="small"
-            style={{ marginTop: 20 }}
-          />
-        ) : (
-          <View className="flex-row gap-2">
-            <View className="flex-1 bg-white/[0.07] rounded-xl py-3 px-2 items-center">
-              <Text className="font-[CormorantGaramondSemiBold] text-2xl leading-[1.75rem] text-terracotta">
-                {stats.total}
-              </Text>
-              <Text className="text-white/40 font-[DMSans] text-[0.625rem] mt-[0.1875rem]">
-                bouteilles
-              </Text>
-            </View>
-            <View className="flex-1 bg-white/[0.07] rounded-xl py-3 px-2 items-center">
-              <Text className="font-[CormorantGaramondSemiBold] text-2xl leading-[1.75rem] text-gold">
-                {stats.appellations}
-              </Text>
-              <Text className="text-white/40 font-[DMSans] text-[0.625rem] mt-[0.1875rem]">
-                appellations
-              </Text>
-            </View>
-            <View className="flex-1 bg-white/[0.07] rounded-xl py-3 px-2 items-center">
-              <Text className="font-[CormorantGaramondSemiBold] text-2xl leading-[1.75rem] text-sage">
-                {stats.regions}
-              </Text>
-              <Text className="text-white/40 font-[DMSans] text-[0.625rem] mt-[0.1875rem]">
-                régions
-              </Text>
-            </View>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      <AppHeader title="Accueil">
+        {getAllBottles.isLoading ? (
+          <ActivityIndicator color={colors.terraMuted} />
+        ) : !getAllBottles.isError && (
+          <View style={styles.stats}>
+            {stats.map(({ label, total, color }) => (
+              <View key={label} style={styles.stat}>
+                <Text style={[styles.statTotal, { color }]}>{total}</Text>
+                <Text style={styles.statLabel}>{label}</Text>
+              </View>
+            ))}
           </View>
         )}
-      </View>
-
-      {/* ── Zone claire ── */}
-      <View className="bg-homeContent rounded-t-[1.375rem] pt-[1.125rem] px-4 pb-8 flex-grow">
-        {/* Types de vin */}
-        <View className="mb-[1.375rem]">
-          <View className="flex-row justify-between items-center mb-[0.625rem]">
-            <Text className="font-[DMSansMedium] text-sm text-homeInk">
-              Types de vin
-            </Text>
-            <TouchableOpacity onPress={() => goToCave()}>
-              <Text className="font-[DMSans] text-xs text-terracotta">
-                Voir tout
-              </Text>
-            </TouchableOpacity>
-          </View>
-          <View className="flex-row flex-wrap gap-[0.4375rem]">
-            {(
-              Object.entries(WINE_TYPE_CONFIG) as [
-                Bottle["type"],
-                (typeof WINE_TYPE_CONFIG)[Bottle["type"]],
-              ][]
-            ).map(([type, config]) => (
-              <TouchableOpacity
+      </AppHeader>
+      {getAllBottles.isError ? (
+        <ErrorOverlay message={getAllBottles.error?.message} onConfirm={() => getAllBottles.refetch()} />
+      ) : (
+        <SafeAreaView edges={["left", "right"]} style={styles.body}>
+          <SectionHeading title="Types de vin" onPress={() => goToCave()} />
+          <View style={styles.types}>
+            {Object.entries(wineDots).map(([type, icon]) => (
+              <Pressable
                 key={type}
                 accessibilityRole="button"
                 accessibilityLabel={`Voir les vins : ${WINE_TYPE_LABELS[type]}`}
                 onPress={() => goToCave(type)}
-                className="w-[30.5%] bg-white rounded-[0.625rem] py-[0.5625rem] px-[0.375rem] items-center border-[0.03125rem] border-homeBorder"
+                style={({ pressed }) => [styles.type, pressed && styles.pressed]}
               >
-                <View
-                  className="w-[1.125rem] h-[1.125rem] rounded-full mb-[0.3125rem]"
-                  style={[
-                    { backgroundColor: config.color },
-                    config.borderColor
-                      ? { borderWidth: 1, borderColor: config.borderColor }
-                      : undefined,
-                  ]}
-                />
-                <Text className="font-[DMSans] text-[0.625rem] text-homeInk text-center leading-[0.875rem]">
-                  {WINE_TYPE_LABELS[type]}
-                </Text>
-                <Text className="font-[DMSans] text-[0.625rem] text-homeMuted mt-[0.125rem]">
-                  {typeCounts[type] ?? 0}
-                </Text>
-              </TouchableOpacity>
+                <Image source={icon} style={styles.dot} />
+                <Text style={styles.typeName}>{WINE_TYPE_LABELS[type]}</Text>
+                <Text style={styles.typeCount}>{bottles.filter((bottle) => bottle.type === type).length}</Text>
+              </Pressable>
             ))}
           </View>
-        </View>
-
-        {/* Ajouts récents */}
-        <View className="mb-[1.375rem]">
-          <View className="flex-row justify-between items-center mb-[0.625rem]">
-            <Text className="font-[DMSansMedium] text-sm text-homeInk">
-              Ajouts récents
-            </Text>
-            <TouchableOpacity onPress={() => goToCave()}>
-              <Text className="font-[DMSans] text-xs text-terracotta">
-                Voir tout
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {!isLoading && recentBottles.length === 0 ? (
-            <Text className="font-[DMSans] text-[0.8125rem] text-homeMuted text-center mt-4 italic leading-5">
-              Votre cave est vide — ajoutez votre première bouteille.
-            </Text>
-          ) : (
-            recentBottles.map((bottle) => (
-              <TouchableOpacity
-                key={bottle.id}
-                className="flex-row items-center bg-white rounded-xl mb-2 overflow-hidden border-[0.03125rem] border-homeBorder"
-                onPress={() => goToBottle(bottle.id)}
-                activeOpacity={0.75}
-              >
-                <View
-                  className="w-1 self-stretch"
-                  style={{
-                    backgroundColor:
-                      WINE_TYPE_CONFIG[bottle.type]?.color ?? "#C4522A",
-                  }}
-                />
-                <View className="flex-1 py-3 px-3">
-                  <Text
-                    className="font-[CormorantGaramond] text-[0.9375rem] text-homeInk mb-[0.125rem]"
-                    numberOfLines={1}
-                  >
-                    {bottle.cuvee || bottle.name}
-                  </Text>
-                  <Text
-                    className="font-[DMSans] text-[0.6875rem] text-homeMuted"
-                    numberOfLines={1}
-                  >
-                    {bottle.cuvee ? `${bottle.name} · ${bottle.appellation}` : bottle.appellation}
-                  </Text>
-                </View>
-                <View className="pr-[0.875rem] items-end gap-1">
-                  <Text className="font-[CormorantGaramond] text-base text-gold">
-                    {bottle.vintage}
-                  </Text>
-                  <Text className="font-[DMSans] text-[0.6875rem] text-homeMuted">
-                    ×{bottle.quantity ?? 1}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            ))
+          <SectionHeading title="Ajouts récents" onPress={() => goToCave()} />
+          {!getAllBottles.isLoading && recent.length === 0 && (
+            <Text style={styles.empty}>Votre cave est vide — ajoutez votre première bouteille.</Text>
           )}
-        </View>
-      </View>
+          {recent.map((bottle) => <WineCard key={bottle.id} bottle={bottle} onPress={() => goToBottle(bottle.id)} />)}
+        </SafeAreaView>
+      )}
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.ink },
+  scroll: { flexGrow: 1 },
+  stats: { flexDirection: "row", gap: 10, marginTop: 10 },
+  stat: { flex: 1, backgroundColor: "rgba(255,255,255,0.07)", borderRadius: 12, padding: 8, alignItems: "center" },
+  statTotal: { fontSize: 22, fontFamily: "CormorantGaramondSemiBold" },
+  statLabel: { color: colors.bgAlt, fontFamily: "DMSans", fontSize: 11, textAlign: "center" },
+  body: { flex: 1, backgroundColor: colors.surface, borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
+  sectionHeading: { flexDirection: "row", gap: 12, justifyContent: "space-between", alignItems: "center" },
+  sectionTitle: { flexShrink: 1, fontFamily: "DMSansMedium", fontSize: 14, color: colors.ink },
+  seeAll: { minHeight: 48, minWidth: 48, justifyContent: "center" },
+  link: { fontFamily: "DMSans", fontSize: 12, color: colors.actionText },
+  types: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
+  type: { width: "32%", padding: 8, minHeight: 72, gap: 4, alignItems: "center", borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 10, backgroundColor: "#FFFFFF" },
+  pressed: { backgroundColor: colors.bgAlt },
+  dot: { width: 18, height: 18 },
+  typeName: { fontFamily: "DMSans", fontSize: 11, color: colors.ink, textAlign: "center" },
+  typeCount: { fontFamily: "DMSans", fontSize: 11, color: colors.inkMid },
+  empty: { fontFamily: "CormorantGaramond", fontSize: 16, color: colors.inkLight, textAlign: "center" },
+});

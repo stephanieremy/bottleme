@@ -7,7 +7,7 @@ const TYPE_STYLES = {
   secondary: {
     backgroundColor: GlobalStyles.colors.surface,
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.border,
+    borderColor: GlobalStyles.colors.borderStrong,
   },
   ghost: {
     backgroundColor: "transparent",
@@ -47,7 +47,7 @@ function Button({ type = "primary", size = "md", children, onPress, disabled = f
         (pressed || disabled) && { opacity: 0.8 },
       ]}
     >
-      <Text style={[styles.label, lightText && styles.lightLabel]}>{children}</Text>
+      <Text style={[styles.label, type === "ghost" && styles.ghostLabel, lightText && styles.lightLabel]}>{children}</Text>
     </Pressable>
   );
 }
@@ -56,7 +56,8 @@ export default Button;
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 44,
+    minHeight: 48,
+    minWidth: 48,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 999,
@@ -67,6 +68,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     textAlign: "center",
   },
+  ghostLabel: { color: GlobalStyles.colors.actionText },
   lightLabel: {
     color: "#FFFFFF",
   },

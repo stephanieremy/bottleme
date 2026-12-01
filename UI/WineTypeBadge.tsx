@@ -15,7 +15,7 @@ const TYPE_STYLES: Record<string, { backgroundColor: string; color: string }> = 
   PINK: { backgroundColor: "#F0D0D8", color: "#8A2848" },
   SWEET: { backgroundColor: "#F0D8A8", color: "#7A4A08" },
   CHAMPAGNE: { backgroundColor: "#D0D6F5", color: "#3D4F9E" },
-  SPARKLING: { backgroundColor: "#C4E0D0", color: "#3D7A58" },
+  SPARKLING: { backgroundColor: "#C4E0D0", color: "#2C6446" },
 };
 
 export function WineTypeBadge({ type, size = "compact" }: {

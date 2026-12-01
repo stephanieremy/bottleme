@@ -6,6 +6,7 @@ import Button from "../UI/Button";
 import { WineTypeBadge, WINE_TYPE_LABELS } from "../UI/WineTypeBadge";
 import Select from "../UI/Select";
 import { GlobalStyles } from "../constants/styles";
+import { bottleIdentity, bottleStock } from "./bottleDisplay";
 import { WINE_REGIONS, WINE_REGION_LABELS } from "../constants/wineRegions";
 
 const { colors } = GlobalStyles;
@@ -57,30 +58,22 @@ function BottleSummary({ bottle, showCellar }) {
     ? bottle.customRegion || "Autre"
     : WINE_REGION_LABELS[bottle.region];
 
+  const { title, origin } = bottleIdentity(bottle);
+  const cellar = [
+    regionLabel,
+    bottleStock(bottle),
+    bottle.price !== null && `${PRICE_FORMAT.format(bottle.price)} par bouteille`,
+  ].filter(Boolean).join(" · ");
+
   return (
     <View style={styles.summary}>
       <Text style={styles.fieldLabel}>Récapitulatif</Text>
       <View style={styles.summaryHeader}>
-        <View style={styles.summaryIdentity}>
-          <Text style={styles.summaryName}>{bottle.cuvee || bottle.name}</Text>
-          <Text style={styles.summarySubtitle}>
-            {[bottle.cuvee && bottle.name, bottle.appellation].filter(Boolean).join(" · ")}
-          </Text>
-        </View>
+        <Text style={styles.summaryName}>{title}</Text>
         <Text style={styles.summaryVintage}>{bottle.vintage}</Text>
       </View>
-      <View style={styles.summaryTags}>
-        <WineTypeBadge type={bottle.type} />
-        {showCellar && regionLabel && <Text style={styles.regionTag}>{regionLabel}</Text>}
-        {showCellar && (
-          <Text style={styles.quantityTag}>
-            {bottle.quantity} {bottle.quantity === 1 ? "bouteille" : "bouteilles"}
-          </Text>
-        )}
-        {showCellar && bottle.price !== null && (
-          <Text style={styles.priceTag}>{PRICE_FORMAT.format(bottle.price)} / bouteille</Text>
-        )}
-      </View>
+      {!!origin && <Text style={styles.summarySubtitle}>{origin}</Text>}
+      {showCellar && <Text style={styles.summaryCellar}>{cellar}</Text>}
     </View>
   );
 }
@@ -170,7 +163,6 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
       if (!type) nextErrors.type = "Choisis un type de vin.";
       if (!vintage) nextErrors.vintage = "Choisis un millésime.";
       if (!bottle.name) nextErrors.name = "Indique le domaine ou le producteur.";
-      if (!bottle.appellation) nextErrors.appellation = "Indique l’appellation.";
     } else if (step === 1) {
       if (!/^[0-9]*$/.test(inputs.quantity) || bottle.quantity < 1 || bottle.quantity > MAX_QUANTITY) {
         nextErrors.quantity = "Saisis un nombre entier positif.";
@@ -218,18 +210,18 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
               </Pressable>
             ))}
           </View>
-          {errors.type && <Text style={styles.errorText}>{errors.type}</Text>}
+          {errors.type && <Text accessibilityRole="alert" style={styles.errorText}>{errors.type}</Text>}
           <Select
             label="Millésime"
             placeholder="Choisir un millésime"
             options={VINTAGE_OPTIONS}
             value={vintage}
+            error={errors.vintage}
             onSelect={(value) => {
               setVintage(value);
               clearError("vintage");
             }}
           />
-          {errors.vintage && <Text style={styles.errorText}>{errors.vintage}</Text>}
           <Input
             label="Domaine ou producteur"
             {...fieldProps("name", { placeholder: "Ex. Château Margaux" })}
@@ -239,7 +231,7 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
             {...fieldProps("cuvee", { placeholder: "Ex. Sarrazine" })}
           />
           <Input
-            label="Appellation"
+            label="Appellation (facultatif)"
             {...fieldProps("appellation", { placeholder: "Ex. Margaux" })}
           />
         </View>
@@ -297,16 +289,9 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
         <Button type="secondary" size="sm" onPress={goBack} disabled={isSubmitting}>
           {step === 0 ? "Annuler" : "Retour"}
         </Button>
-        <View style={styles.nextAction}>
-          <Button
-            type={step === 2 ? "sage" : "primary"}
-            size="sm"
-            onPress={goForward}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Enregistrement…" : step === 2 ? "Ajouter ma bouteille" : "Suivant"}
-          </Button>
-        </View>
+        <Button type={step === 2 ? "sage" : "primary"} size="sm" onPress={goForward} disabled={isSubmitting}>
+          {isSubmitting ? "Enregistrement…" : step === 2 ? "Ajouter ma bouteille" : "Suivant"}
+        </Button>
       </View>
     </View>
   );
@@ -314,17 +299,8 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
 
 export default BottleForm;
 
-const tagStyle = {
-  borderRadius: 20,
-  overflow: "hidden",
-  paddingHorizontal: 10,
-  paddingVertical: 4,
-  fontFamily: "DMSansMedium",
-  fontSize: 11,
-};
-
 const styles = StyleSheet.create({
-  form: { gap: 24 },
+  form: { gap: 15 },
   stepIndicator: { flexDirection: "row", justifyContent: "center", marginBottom: 12 },
   stepItem: { alignItems: "center", gap: 6, width: 66 },
   stepDot: {
@@ -344,15 +320,16 @@ const styles = StyleSheet.create({
   completeLine: { backgroundColor: colors.sage },
   fieldLabel: {
     fontFamily: "DMSansMedium",
-    fontSize: 11,
-    letterSpacing: 1,
-    textTransform: "uppercase",
+    fontSize: 13,
+
     color: colors.inkMid,
   },
   typeOptions: { flexDirection: "row", flexWrap: "wrap", columnGap: 4, marginVertical: 6 },
   typeOption: {
-    minHeight: 44,
+    minHeight: 48,
+    minWidth: 48,
     justifyContent: "center",
+    alignItems: "center",
     paddingHorizontal: 3,
     borderRadius: 24,
     borderWidth: 1,
@@ -365,18 +342,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.bgAlt,
+    backgroundColor: colors.surface,
   },
   summaryHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
-  summaryIdentity: { flex: 1, gap: 2 },
-  summaryName: { fontFamily: "PlayfairDisplay", color: colors.ink, fontSize: 17 },
-  summarySubtitle: { fontFamily: "CormorantGaramond", color: colors.ink, fontSize: 15 },
-  summaryVintage: { fontFamily: "PlayfairDisplay", color: colors.gold, fontSize: 24 },
-  summaryTags: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
-  regionTag: { ...tagStyle, backgroundColor: colors.indigoMuted, color: colors.indigo },
-  quantityTag: { ...tagStyle, backgroundColor: colors.sageMuted, color: colors.ink },
-  priceTag: { ...tagStyle, backgroundColor: colors.goldMuted, color: colors.ink },
+  summaryName: { flex: 1, fontFamily: "PlayfairDisplay", color: colors.ink, fontSize: 20 },
+  summarySubtitle: { fontFamily: "CormorantGaramond", color: colors.inkMid, fontSize: 17 },
+  summaryVintage: { fontFamily: "PlayfairDisplay", color: colors.goldText, fontSize: 20 },
+  summaryCellar: { fontFamily: "DMSans", color: colors.inkMid, fontSize: 13 },
   errorText: { fontFamily: "DMSans", fontSize: 12, color: colors.error, marginBottom: 12 },
-  actions: { flexDirection: "row", alignItems: "stretch", gap: 12 },
-  nextAction: { flex: 1 },
+  actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 12 },
 });

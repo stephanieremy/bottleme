@@ -21,13 +21,14 @@ export default function BottleTabBar({ state, navigation, onAdd }: BottomTabBarP
       <Pressable
         accessibilityRole="tab"
         accessibilityState={{ selected }}
+        aria-selected={selected}
         onPress={() => {
           const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
           if (!selected && !event.defaultPrevented) navigation.navigate(route.name);
         }}
         style={styles.tab}
       >
-        <Image source={tab.icon} style={[styles.icon, { tintColor: color }]} />
+        <Image source={tab.icon} style={styles.icon} tintColor={color} />
         <Text style={[styles.label, { color }]}>{tab.label}</Text>
       </Pressable>
     );

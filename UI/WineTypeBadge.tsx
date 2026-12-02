@@ -1,4 +1,5 @@
-import { View, Text } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { GlobalStyles } from "../constants/styles";
 
 export const WINE_TYPE_LABELS: Record<string, string> = {
   RED: "Rouge",
@@ -42,3 +43,60 @@ export function WineTypeBadge({ type, size = "compact" }: {
     </View>
   );
 }
+
+export function WineTypeOption({ type, selected, onPress }: {
+  type: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const palette = TYPE_STYLES[type];
+  if (!palette) return null;
+
+  const label = WINE_TYPE_LABELS[type];
+  return (
+    <TouchableOpacity
+      accessibilityRole="radio"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
+      onPress={onPress}
+      activeOpacity={0.75}
+      style={styles.touchTarget}
+    >
+      <View style={[
+        styles.option,
+        { backgroundColor: palette.backgroundColor },
+        selected && styles.selected,
+      ]}>
+        <Text style={[styles.label, { color: palette.color }]}>{label}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  touchTarget: {
+    minWidth: 48,
+    minHeight: 48,
+    maxWidth: "100%",
+    justifyContent: "center",
+  },
+  option: {
+    minHeight: 36,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: "transparent",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  label: {
+    fontFamily: "DMSansMedium",
+    fontSize: 14,
+    textAlign: "center",
+  },
+  selected: {
+    borderColor: GlobalStyles.colors.ink,
+  },
+});

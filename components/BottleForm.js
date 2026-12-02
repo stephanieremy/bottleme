@@ -1,9 +1,9 @@
 import { Fragment, useCallback, useState } from "react";
-import { BackHandler, Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
+import { BackHandler, Keyboard, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import Input from "../UI/Input";
 import Button from "../UI/Button";
-import { WineTypeBadge, WINE_TYPE_LABELS } from "../UI/WineTypeBadge";
+import { WineTypeOption } from "../UI/WineTypeBadge";
 import Select from "../UI/Select";
 import { GlobalStyles } from "../constants/styles";
 import { bottleIdentity, bottleStock } from "./bottleDisplay";
@@ -195,19 +195,15 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
           <Text style={styles.fieldLabel}>Type de vin</Text>
           <View style={styles.typeOptions}>
             {WINE_TYPES.map((value) => (
-              <Pressable
+              <WineTypeOption
                 key={value}
-                accessibilityRole="radio"
-                accessibilityLabel={WINE_TYPE_LABELS[value]}
-                accessibilityState={{ checked: type === value }}
+                type={value}
+                selected={type === value}
                 onPress={() => {
                   setType(value);
                   clearError("type");
                 }}
-                style={[styles.typeOption, type === value && styles.selectedType]}
-              >
-                <WineTypeBadge type={value} />
-              </Pressable>
+              />
             ))}
           </View>
           {errors.type && <Text accessibilityRole="alert" style={styles.errorText}>{errors.type}</Text>}
@@ -324,18 +320,7 @@ const styles = StyleSheet.create({
 
     color: colors.inkMid,
   },
-  typeOptions: { flexDirection: "row", flexWrap: "wrap", columnGap: 4, marginVertical: 6 },
-  typeOption: {
-    minHeight: 48,
-    minWidth: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 3,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: "transparent",
-  },
-  selectedType: { borderColor: colors.ink },
+  typeOptions: { flexDirection: "row", flexWrap: "wrap", columnGap: 8, marginVertical: 6 },
   summary: {
     gap: 10,
     padding: 14,

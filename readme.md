@@ -11,12 +11,8 @@ BottleMe is a React Native app for managing a personal wine cellar. It connects 
 
 ## Design
 
-| Resource | Figma |
-| --- | --- |
-| Mobile screens | [Screen overview](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=238-624) · [Home](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=239-702) · [Cellar](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=239-644) · [Archives](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=239-747) |
-| Add a bottle | [Identity](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=239-858) · [Cellar and aging duration](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=239-930) · [Tasting comments](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=239-989) |
-| Bottle detail and tasting | [Detail](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=239-774) · [Detail without a comment](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=239-816) · [Edit tasting](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=240-857) |
-| Design system | [Styles and patterns](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=52-528) · [Component library](https://www.figma.com/design/Ey2tcwDSi6xACE0dutCjIT/Untitled?node-id=255-460) |
+- [Interactive mobile demo](https://www.figma.com/proto/Ey2tcwDSi6xACE0dutCjIT/Untitled?page-id=362%3A581&node-id=362-582&starting-point-node-id=362%3A582&scaling=scale-down&content-scaling=fixed)
+- [Scrollable design system](https://www.figma.com/proto/Ey2tcwDSi6xACE0dutCjIT/Untitled?page-id=0%3A1&node-id=52-528&starting-point-node-id=52%3A528&scaling=scale-down-width&content-scaling=fixed)
 
 ## Related repositories
 

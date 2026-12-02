@@ -1,6 +1,8 @@
 # Wine enrichment and aging duration
 
-Status: deferred. Research last checked on 2026-12-02.
+Status: first iteration uses a small documented reference list. Automated web enrichment is deferred. Research last checked on 2026-12-02.
+
+The first iteration proposes only the number of years from a vintage to the start of the documented drinking window. The optional value is editable in the Cave step and saved with the bottle. An undocumented wine falls back to manual entry. The initial reference list in the backend covers Monti Garbi 2022. This is a different vintage from the 2018 bottle in the import.
 
 ## Existing implementation
 
@@ -12,10 +14,10 @@ Use the chart as an interim **regional maturity indication**. Its codes report b
 
 ## Business requirements
 
-- The optional aging estimate proposes **one number of years**. For this proposal, the number means the recommended age through which to keep the wine, counted from the vintage. Confirm that meaning before implementation. Waiting time before opening is a separate concept.
+- The optional aging estimate proposes **one number of years** from the vintage to the start of the documented drinking window.
 - Search using producer, cuvée and vintage. Cross-check appellation and wine type when the source provides them. A different vintage, a similar name or a generic product page is insufficient for a bottle-specific duration.
 - Prefer a matching producer technical sheet, then an editorial guide or a retailer with a clearly sourced recommendation. Display the source and let the user accept or edit the suggestion before saving.
-- Leave the duration empty if the source only offers a qualitative status, no end date, or conflicting advice. Preserve manually entered values while a lookup is running or when it fails.
+- Leave the duration empty if the source only offers a qualitative status, no start date, or conflicting advice. Preserve manually entered values while a lookup is running or when it fails.
 - Optionally propose confirmed attributes for fields that are blank. Leave any overwrite to the user. Personal tasting comments remain separate from imported information.
 
 ## Sources and pricing
@@ -33,7 +35,7 @@ Public prices and product terms can change. Recheck them before subscribing or s
 
 1. Add an on-demand lookup to the existing Spring Boot API. The mobile app and web app can share it. Keep provider credentials on the server and send only the wine identity and the attributes needed for matching.
 2. Use a small model with a search tool to find a source and extract structured facts. Return the matched identity, source URL, recommendation type, and its original date or duration basis. Validate the response shape and the exact match in the backend.
-3. Keep the conversion deterministic. An explicit end year of 2028 for a 2024 vintage gives four years. A source that says “drink now” or uses an unknown reference year yields no numeric suggestion. Treat a reversed date range, conflicting sources and a year earlier than the vintage as invalid or ambiguous.
+3. Keep the conversion deterministic. An explicit start year of 2027 for a 2024 vintage gives three years. A source that says “drink now” or uses an unknown reference year yields no numeric suggestion. Treat a reversed date range, conflicting sources and a year earlier than the vintage as invalid or ambiguous.
 4. Return a proposal only. The client can prefill the duration for review, then save it with the normal bottle form after confirmation. Attribute any shown suggestion to its source. Use a stable result for no match, ambiguity, timeout and provider errors.
 5. Cache matched facts by normalized wine identity and source, subject to the source terms. Limit calls and set a request timeout. Repeated taps should reuse an in-flight or cached result rather than starting duplicate paid searches.
 

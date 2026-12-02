@@ -4,6 +4,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import Input from "../UI/Input";
 import Button from "../UI/Button";
 import TastingNotesInput from "../UI/TastingNotesInput";
+import AgingDurationField from "./AgingDurationField";
 import { WineTypeOption } from "../UI/WineTypeBadge";
 import Select from "../UI/Select";
 import { GlobalStyles } from "../constants/styles";
@@ -88,12 +89,14 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
     customRegion: "",
     quantity: "",
     price: "",
+    agingYears: "",
     notes: "",
   });
   const [type, setType] = useState(null);
   const [vintage, setVintage] = useState(null);
   const [region, setRegion] = useState(null);
   const [errors, setErrors] = useState({});
+  const [agingSuggestion, setAgingSuggestion] = useState(null);
 
   const bottle = {
     name: inputs.name.trim(),
@@ -103,6 +106,7 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
     customRegion: region === "OTHER" ? inputs.customRegion.trim() || null : null,
     quantity: inputs.quantity ? Number(inputs.quantity) : 1,
     price: inputs.price ? Number(inputs.price.replace(",", ".")) : null,
+    agingYears: inputs.agingYears ? Number(inputs.agingYears) : null,
     notes: inputs.notes.trim() || null,
     type,
     vintage,
@@ -112,7 +116,16 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
+  function clearAgingSuggestion() {
+    if (!agingSuggestion) return;
+    setAgingSuggestion(null);
+    setInputs((current) => ({ ...current, agingYears: "" }));
+  }
+
   function updateInput(field, value) {
+    if (["name", "cuvee", "appellation"].includes(field) && inputs[field] !== value) {
+      clearAgingSuggestion();
+    }
     setInputs((current) => ({ ...current, [field]: value }));
     clearError(field);
   }
@@ -163,6 +176,9 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
       if (!vintage) nextErrors.vintage = "Choisis un millésime.";
       if (!bottle.name) nextErrors.name = "Indique le domaine ou le producteur.";
     } else if (step === 1) {
+      if (inputs.agingYears && (!/^\d+$/.test(inputs.agingYears) || bottle.agingYears > MAX_QUANTITY)) {
+        nextErrors.agingYears = "Saisis un nombre entier positif ou nul.";
+      }
       if (!/^[0-9]*$/.test(inputs.quantity) || bottle.quantity < 1 || bottle.quantity > MAX_QUANTITY) {
         nextErrors.quantity = "Saisis un nombre entier positif.";
       }
@@ -197,6 +213,7 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
                 type={value}
                 selected={type === value}
                 onPress={() => {
+                  if (type !== value) clearAgingSuggestion();
                   setType(value);
                   clearError("type");
                 }}
@@ -211,6 +228,7 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
             value={vintage}
             error={errors.vintage}
             onSelect={(value) => {
+              if (vintage !== value) clearAgingSuggestion();
               setVintage(value);
               clearError("vintage");
             }}
@@ -232,6 +250,16 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
 
       {step === 1 && (
         <View>
+          <AgingDurationField
+            bottle={bottle}
+            value={inputs.agingYears}
+            suggestion={agingSuggestion}
+            onChange={(value, suggestion) => {
+              setAgingSuggestion(suggestion ?? null);
+              updateInput("agingYears", value);
+            }}
+            error={errors.agingYears}
+          />
           <Select
             label="Région (facultatif)"
             placeholder="Choisir une région"

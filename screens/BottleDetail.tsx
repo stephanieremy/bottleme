@@ -79,7 +79,7 @@ function BottleDetail({ route, navigation }: BottleDetailProps) {
       : WINE_REGION_LABELS[region ?? ""] ?? region;
     const notes = bottle.notes?.trim();
     const stock = bottleStock(bottle);
-    const { price } = bottle;
+    const { price, agingYears } = bottle;
 
     content = (
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
@@ -99,11 +99,12 @@ function BottleDetail({ route, navigation }: BottleDetailProps) {
           )}
         </View>
 
-        {(stock || price != null || bottle.archived) && (
+        {(stock || price != null || agingYears != null || bottle.archived) && (
           <DetailSection title={bottle.archived ? "Archives" : "En cave"}>
             <View style={styles.stats}>
               {stock && <DetailValue label="Stock" value={stock} />}
               {price != null && <DetailValue label="Prix par bouteille" value={priceFormat.format(price)} />}
+              {agingYears != null && <DetailValue label="Durée de garde" value={`${agingYears} ${agingYears === 1 ? "an" : "ans"} après le millésime`} />}
             </View>
           </DetailSection>
         )}

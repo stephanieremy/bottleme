@@ -1,88 +1,41 @@
 # 🍷 BottleMe
 
-A mobile app to manage your personal wine cellar — track your bottles, vintages, appellations and tasting notes, all in
-one place.
+BottleMe is a React Native app for managing a personal wine cellar. It connects to a self-hosted Spring Boot REST API backed by MongoDB Atlas.
 
-Built with React Native (Expo) and a self-hosted Java backend.
+## What you can do
 
----
-
-## Related Repositories
-
-| Project                    | Repository                                                        |
-|----------------------------|-------------------------------------------------------------------|
-| Backend (Java Spring Boot) | [bottle-backend](https://github.com/stephanieremy/bottle-backend) |
-| Web app (Angular)          | [bottle-webapp](https://github.com/stephanieremy/bottle-webapp)   |
-
----
+- Browse the cellar, filter by wine type, and view archived bottles.
+- Add a bottle in three steps: identity, cellar details, and tasting comments.
+- Enter an optional aging duration in the cellar step. The estimate button suggests a duration when the backend has a documented match for the wine and vintage.
+- View tasting comments, update the remaining stock, and archive a bottle by setting its quantity to zero.
 
 ## Design
 
-| Resource                        | Link                                                                                                                                                                                                                               |
-|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Mobile prototype                | [View prototype](https://www.figma.com/proto/EphGZnu7Y7ubuEmAceQFGf/Untitled?node-id=1-213&p=f&viewport=60%2C230%2C0.58&t=MNcI4KVXDAym1e1M-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1)                               |
-| Figma maquettes & design system | [View in Figma](https://www.figma.com/proto/Ey2tcwDSi6xACE0dutCjIT/Untitled?page-id=0%3A1&node-id=27-8&p=f&viewport=324%2C3125%2C0.32&t=KLmpfoGRmmdApZwc-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=27%3A8) |
+- [Interactive mobile demo](https://www.figma.com/proto/Ey2tcwDSi6xACE0dutCjIT/Untitled?page-id=362%3A581&node-id=362-582&starting-point-node-id=362%3A582&scaling=scale-down&content-scaling=fixed)
+- [Scrollable design system](https://www.figma.com/proto/Ey2tcwDSi6xACE0dutCjIT/Untitled?page-id=0%3A1&node-id=52-528&starting-point-node-id=52%3A528&scaling=scale-down-width&content-scaling=fixed)
 
----
+## Related repositories
 
-## Product and Technical Notes
+| Project | Repository |
+| --- | --- |
+| Backend (Java and Spring Boot) | [bottle-backend](https://github.com/stephanieremy/bottle-backend) |
+| Web app (Angular) | [bottle-webapp](https://github.com/stephanieremy/bottle-webapp) |
 
-- [Wine enrichment and aging duration](docs/wine-enrichment.md)
-
----
-
-## Tech Stack
-
-### Frontend
-- React Native / Expo (TypeScript)
-- Atomic Design architecture
-- React Query (server state management)
-
-### Backend
-
-- Java Spring Boot — hexagonal architecture
-- MongoDB Atlas (database)
-
-### Design & Tooling
-
-- Figma (UI design & prototyping)
-- ESLint / Prettier
-- Metro (bundler)
-
----
-
-## Prerequisites
-
-- For Android: install [Android SDK](https://developer.android.com/studio?hl=fr) and create an emulator
-- For iOS: follow the instructions [here](https://developer.apple.com/ios/)
-- Or install [Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent&hl=fr&pli=1) on your mobile phone
-
----
+See [Wine enrichment and aging duration](docs/wine-enrichment.md) for the estimation rules, coverage, and research notes.
 
 ## Development
 
-Start the server and build the app:
+Use Node.js 22, matching CI. For a local Android or iOS build, set up the Android SDK or Xcode respectively. Point the app at the intended backend in [`constants/api.ts`](constants/api.ts).
 
-```bash
-npx metro start
+```sh
+npm ci
+npm start
 ```
 
-```bash
-cd Bottleme
-npx expo
-```
+Use `npm run android` or `npm run ios` to build and run locally, and `npm run web` for the web development target. The app uses Expo and TypeScript, with React Query for server state.
 
-Then choose `a` for Android, `w` for web, or scan the QR code with Expo Go.
+Run the display and API client tests with `npm test`. Run the TypeScript checks with `npx tsc --noEmit`.
 
----
+## Android preview
 
-## Build
-
-Register on [Expo Dev](https://expo.dev) then run:
-
-```bash
-eas build -p android --profile preview
-```
-
-You will be able to run the app on a local emulator.
-****
+GitHub Actions starts the internal Android APK build on pushes to `main`, using the `preview` profile in [`eas.json`](eas.json). Download the APK for the desired commit from the [Expo builds page](https://expo.dev/accounts/fratouflou/projects/Bottle/builds).

@@ -1,5 +1,4 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { GlobalStyles } from "../constants/styles";
 
 export const WINE_TYPE_LABELS: Record<string, string> = {
   RED: "Rouge",
@@ -65,8 +64,10 @@ export function WineTypeOption({ type, selected, onPress }: {
     >
       <View style={[
         styles.option,
-        { backgroundColor: palette.backgroundColor },
-        selected && styles.selected,
+        {
+          backgroundColor: palette.backgroundColor,
+          borderColor: selected ? palette.color : "transparent",
+        },
       ]}>
         <Text style={[styles.label, { color: palette.color }]}>{label}</Text>
       </View>
@@ -87,7 +88,6 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 2,
-    borderColor: "transparent",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -95,8 +95,5 @@ const styles = StyleSheet.create({
     fontFamily: "DMSansMedium",
     fontSize: 14,
     textAlign: "center",
-  },
-  selected: {
-    borderColor: GlobalStyles.colors.ink,
   },
 });

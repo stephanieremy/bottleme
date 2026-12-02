@@ -13,6 +13,7 @@ import Button from "../UI/Button";
 import ErrorOverlay from "../UI/ErrorOverlay";
 import Input from "../UI/Input";
 import LoadingOverlay from "../UI/LoadingOverlay";
+import TastingNotesInput from "../UI/TastingNotesInput";
 
 const { colors } = GlobalStyles;
 type EditProps = NativeStackScreenProps<RootStackParamList, typeof BottlePages.BottleEdit>;
@@ -92,10 +93,7 @@ function TastingForm({ bottle, onCancel, onSave }: {
           Cette bouteille sera archivée à l’enregistrement.
         </Text>
       )}
-      <Input
-        label="Note de dégustation"
-        inputProps={{ value: notes, onChangeText: setNotes, placeholder: "Ex. Belle robe, nez complexe…", multiline: true, editable: !pending }}
-      />
+      <TastingNotesInput value={notes} onChangeText={setNotes} editable={!pending} />
       {failed && (
         <Text accessibilityRole="alert" style={styles.error}>Impossible d’enregistrer la dégustation. Réessaie.</Text>
       )}

@@ -25,6 +25,12 @@ Built with React Native (Expo) and a self-hosted Java backend.
 
 ---
 
+## Product and Technical Notes
+
+- [Wine enrichment and aging duration](docs/wine-enrichment.md)
+
+---
+
 ## Tech Stack
 
 ### Frontend

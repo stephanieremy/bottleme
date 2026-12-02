@@ -13,6 +13,7 @@ import AppHeader from "../UI/AppHeader";
 import Button from "../UI/Button";
 import LoadingOverlay from "../UI/LoadingOverlay";
 import ErrorOverlay from "../UI/ErrorOverlay";
+import { tastingNotesFont } from "../UI/TastingNotesInput";
 
 const { colors } = GlobalStyles;
 const priceFormat = new Intl.NumberFormat("fr-FR", {
@@ -107,15 +108,12 @@ function BottleDetail({ route, navigation }: BottleDetailProps) {
           </DetailSection>
         )}
 
-        {(bottle.score != null || !!notes) && (
+        {!!notes && (
           <DetailSection title="Dégustation">
-            {bottle.score != null && <Text style={styles.value}>{bottle.score} / 100</Text>}
-            {!!notes && (
-              <View style={styles.tastingNote}>
-                <View style={styles.noteRule} />
-                <Text style={styles.noteText}>{notes}</Text>
-              </View>
-            )}
+            <View style={styles.tastingNote}>
+              <View style={styles.noteRule} />
+              <Text style={styles.noteText}>{notes}</Text>
+            </View>
           </DetailSection>
         )}
 
@@ -181,5 +179,5 @@ const styles = StyleSheet.create({
   modalBackdrop: { flex: 1, backgroundColor: "rgba(30,26,20,0.5)", justifyContent: "center", padding: 20 },
   modal: { width: "100%", maxWidth: 460, alignSelf: "center", padding: 20, gap: 16 },
   noteRule: { width: 2, borderRadius: 1, backgroundColor: colors.terracotta },
-  noteText: { flex: 1, color: colors.ink, fontFamily: "CormorantGaramond", fontSize: 18 },
+  noteText: { flex: 1, color: colors.ink, fontFamily: tastingNotesFont, fontSize: 18, lineHeight: 26 },
 });

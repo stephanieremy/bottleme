@@ -25,7 +25,7 @@ const essentialBottle: Bottle = {
   creationDate: new Date("2026-01-01"),
 };
 
-const completeBottle: Bottle & { score: number } = {
+const completeBottle: Bottle = {
   ...essentialBottle,
   id: "complete",
   cuvee: "Les Hautes Terrasses",
@@ -37,7 +37,6 @@ const completeBottle: Bottle & { score: number } = {
   customRegion: "Vaud",
   quantity: 3,
   price: 28.5,
-  score: 92,
   notes: "Finale longue et précise.",
 };
 
@@ -88,7 +87,7 @@ test("a cellar card displays the wine identity and available stock", () => {
     "Les Hautes Terrasses", "Domaine des Amandiers · Terrasses du Larzac",
     "2018", "Rouge", "3 bouteilles",
   ]);
-  assertMissingFields(card, ["Vaud", "28,50", "92 / 100", "Finale longue et précise."]);
+  assertMissingFields(card, ["Vaud", "28,50", "Finale longue et précise."]);
 });
 
 test("a legacy card displays the producer and one bottle without an empty origin", () => {
@@ -97,14 +96,13 @@ test("a legacy card displays the producer and one bottle without an empty origin
   assertMissingFields(card, [" · ", "undefined", "null"]);
 });
 
-test("a full detail displays the custom region, stock, price and tasting notes without a legacy score", () => {
+test("a full detail displays the custom region, stock, price and tasting notes", () => {
   const html = renderDetail(completeBottle);
   assertFields(html, [
     "Les Hautes Terrasses", "Domaine des Amandiers · Terrasses du Larzac",
     "2018", "Rouge", "Vaud", "En cave", "Stock", "3 bouteilles",
     "Prix par bouteille", "28,50", "Dégustation", "Finale longue et précise.",
   ]);
-  assertMissingFields(html, ["92 / 100"]);
 });
 
 test("a sparse detail omits empty optional fields and sections", () => {
@@ -130,17 +128,16 @@ test("an appellation remains visible when there is no cuvée", () => {
 });
 
 test("an archived detail and card retain the explicit zero values", () => {
-  const bottle = { ...essentialBottle, archived: true, quantity: 0, price: 0, score: 0 };
+  const bottle = { ...essentialBottle, archived: true, quantity: 0, price: 0 };
   assertFields(renderCard(bottle), ["0 bouteilles"]);
   const detail = renderDetail(bottle);
   assertFields(detail, ["Archives", "0 bouteilles", "0,00"]);
-  assertMissingFields(detail, ["/ 100", "Dégustation"]);
+  assertMissingFields(detail, ["Dégustation"]);
 });
 
-test("a tasting section can show a note without a numerical score", () => {
+test("a tasting section shows comments alongside the standard region label", () => {
   const html = renderDetail({ ...essentialBottle, notes: "Finale florale.", region: "RHONE_NORTH" });
   assertFields(html, ["Rhône Nord", "Dégustation", "Finale florale."]);
-  assertMissingFields(html, ["/ 100"]);
 });
 
 test("bottle details expose modify and delete as labeled buttons", () => {

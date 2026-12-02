@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { TouchableOpacity, StyleSheet, Text } from "react-native";
 import { GlobalStyles } from "../constants/styles";
 
 const TYPE_STYLES = {
@@ -35,20 +35,21 @@ type ButtonProps = {
 function Button({ type = "primary", size = "md", children, onPress, disabled = false }: ButtonProps) {
   const lightText = type === "primary" || type === "sage" || type === "danger";
   return (
-    <Pressable
+    <TouchableOpacity
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      activeOpacity={0.8}
+      style={[
         styles.button,
         TYPE_STYLES[type],
         SIZE_STYLES[size],
-        (pressed || disabled) && { opacity: 0.8 },
+        disabled && styles.disabled,
       ]}
     >
       <Text style={[styles.label, type === "ghost" && styles.ghostLabel, lightText && styles.lightLabel]}>{children}</Text>
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
@@ -62,6 +63,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 999,
   },
+  disabled: { opacity: 0.8 },
   label: {
     color: GlobalStyles.colors.ink,
     fontFamily: "DMSansMedium",

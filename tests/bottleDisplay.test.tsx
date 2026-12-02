@@ -14,6 +14,8 @@ import BottleDetail from "../screens/BottleDetail";
 import BottleEdit from "../screens/BottleEdit";
 import BottleTabBar from "../UI/BottleTabBar";
 import BottleForm from "../components/BottleForm";
+import AgingDurationField from "../components/AgingDurationField";
+import { estimateAging } from "../api/agingEstimate";
 import { WineTypeOption } from "../UI/WineTypeBadge";
 
 const essentialBottle: Bottle = {
@@ -138,6 +140,37 @@ test("an archived detail and card retain the explicit zero values", () => {
 test("a tasting section shows comments alongside the standard region label", () => {
   const html = renderDetail({ ...essentialBottle, notes: "Finale florale.", region: "RHONE_NORTH" });
   assertFields(html, ["Rhône Nord", "Dégustation", "Finale florale."]);
+});
+
+test("the detail displays a saved aging duration, including zero", () => {
+  assertFields(renderDetail({ ...essentialBottle, agingYears: 3 }), ["Durée de garde", "3 ans après le millésime"]);
+  assertFields(renderDetail({ ...essentialBottle, agingYears: 0 }), ["Durée de garde", "0 ans après le millésime"]);
+  assertMissingFields(renderDetail(essentialBottle), ["Durée de garde"]);
+});
+
+test("the aging duration field has a numeric input, fixed unit and estimate action", () => {
+  const html = renderToStaticMarkup(
+    <AgingDurationField bottle={essentialBottle} value="3" onChange={() => {}} />,
+  );
+  assertFields(html, ["Période de garde (facultatif)", "Estimer", "ans"]);
+  assert.match(html, /aria-label="Durée de garde en années"/);
+  assert.match(html, /value="3"/);
+});
+
+test("the estimate API sends the wine identity and returns no duration for an undocumented wine", async (t) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 204 }));
+  const signal = new AbortController().signal;
+  assert.equal(await estimateAging(completeBottle, signal), null);
+  const [url, options] = fetchMock.mock.calls[0].arguments as unknown as [string, RequestInit];
+  assert.match(url, /\/bottle\/aging-estimate$/);
+  assert.equal(options.signal, signal);
+  assert.deepEqual(JSON.parse(String(options.body)), {
+    name: completeBottle.name,
+    cuvee: completeBottle.cuvee,
+    appellation: completeBottle.appellation,
+    vintage: completeBottle.vintage,
+    type: completeBottle.type,
+  });
 });
 
 test("bottle details expose modify and delete as labeled buttons", () => {

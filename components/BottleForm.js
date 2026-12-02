@@ -3,6 +3,7 @@ import { BackHandler, Keyboard, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import Input from "../UI/Input";
 import Button from "../UI/Button";
+import TastingNotesInput from "../UI/TastingNotesInput";
 import { WineTypeOption } from "../UI/WineTypeBadge";
 import Select from "../UI/Select";
 import { GlobalStyles } from "../constants/styles";
@@ -87,7 +88,6 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
     customRegion: "",
     quantity: "",
     price: "",
-    score: "",
     notes: "",
   });
   const [type, setType] = useState(null);
@@ -103,7 +103,6 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
     customRegion: region === "OTHER" ? inputs.customRegion.trim() || null : null,
     quantity: inputs.quantity ? Number(inputs.quantity) : 1,
     price: inputs.price ? Number(inputs.price.replace(",", ".")) : null,
-    score: inputs.score ? Number(inputs.score) : null,
     notes: inputs.notes.trim() || null,
     type,
     vintage,
@@ -170,8 +169,6 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
       if (inputs.price && (!/^\d+(?:[.,]\d+)?$/.test(inputs.price) || !Number.isFinite(bottle.price))) {
         nextErrors.price = "Saisis un prix valide, par exemple 55,50.";
       }
-    } else if (bottle.score !== null && (!/^\d+$/.test(inputs.score) || bottle.score > 100)) {
-      nextErrors.score = "Saisis un score entier entre 0 et 100.";
     }
 
     if (Object.keys(nextErrors).length) {
@@ -260,19 +257,12 @@ function BottleForm({ onCancel, onSubmit, onStepChange, isSubmitting, saveError 
       )}
 
       {step === 2 && (
-        <View>
-          <Input
-            label="Score sur 100 (facultatif)"
-            {...fieldProps("score", { keyboardType: "number-pad", placeholder: "Ex. 87" })}
-          />
-          <Input
-            label="Note de dégustation (facultatif)"
-            {...fieldProps("notes", {
-              placeholder: "Ex. Belle robe, nez complexe…",
-              multiline: true,
-            })}
-          />
-        </View>
+        <TastingNotesInput
+          optional
+          value={inputs.notes}
+          onChangeText={(notes) => updateInput("notes", notes)}
+          editable={!isSubmitting}
+        />
       )}
 
       {step === 2 && saveError && (

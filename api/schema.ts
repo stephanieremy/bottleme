@@ -10,7 +10,6 @@ export interface Bottle {
   customRegion?: string;
   quantity?: number;
   price?: number;
-  score?: number;
   notes?: string;
   archived?: boolean;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
-import { estimateAging, type AgingEstimate, type AgingIdentity } from "../api/agingEstimate";
+import { estimateAging, type AgingEstimate, type AgingIdentity } from "../api/agingEstimateApi";
 import { GlobalStyles } from "../constants/styles";
 import Button from "../UI/Button";
 import Input from "../UI/Input";

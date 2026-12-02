@@ -15,7 +15,7 @@ import BottleEdit from "../screens/BottleEdit";
 import BottleTabBar from "../UI/BottleTabBar";
 import BottleForm from "../components/BottleForm";
 import AgingDurationField from "../components/AgingDurationField";
-import { estimateAging } from "../api/agingEstimate";
+import { estimateAging } from "../api/agingEstimateApi";
 import { WineTypeOption } from "../UI/WineTypeBadge";
 
 const essentialBottle: Bottle = {

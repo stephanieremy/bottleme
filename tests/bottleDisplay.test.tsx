@@ -271,6 +271,20 @@ test("the bottle form offers all six localized wine types as radio choices", () 
   });
 });
 
+test("the wine type outline matches the label color when selected", () => {
+  for (const type of ["RED", "WHITE", "PINK", "SPARKLING", "CHAMPAGNE", "SWEET"]) {
+    const html = renderToStaticMarkup(
+      <WineTypeOption type={type} selected onPress={() => {}} />,
+    );
+    const [, pill, label] = html.match(/^<div[^>]*>(<div[^>]*>)(<div[^>]*>)/) ?? [];
+    assert.ok(pill && label, type);
+    const outlineColor = stylesForTag(pill).match(/border-(?:top-)?color:([^;]+)/)?.[1];
+    const labelColor = stylesForTag(label).match(/(?:^|;)color:([^;]+)/)?.[1];
+    assert.ok(labelColor, type);
+    assert.equal(outlineColor, labelColor, type);
+  }
+});
+
 test("the wine type outline hugs the colored pill inside a 48 dp touch target", () => {
   for (const selected of [false, true]) {
     const html = renderToStaticMarkup(
@@ -287,9 +301,9 @@ test("the wine type outline hugs the colored pill inside a 48 dp touch target", 
     assert.match(pillStyle, /min-height:36px/);
     assert.match(pillStyle, /border-(?:top-)?width:2px/);
     assert.match(pillStyle, /background-color:(?:#e8c4ad|rgba?\(232,196,173)/i);
-    assert.match(pillStyle, selected
-      ? /border-(?:top-)?color:(?:#1e1a14|rgba?\(30,26,20)/i
-      : /border-(?:top-)?color:(?:transparent|rgba\(0,0,0,0(?:\.0+)?\))/i);
+    if (!selected) {
+      assert.match(pillStyle, /border-(?:top-)?color:(?:transparent|rgba\(0,0,0,0(?:\.0+)?\))/i);
+    }
     assert.match(stylesForTag(label), /font-size:14px/);
   }
 });

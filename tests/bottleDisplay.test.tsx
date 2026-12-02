@@ -2,16 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { NavigationContext } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native";
 import Button from "../UI/Button";
 import HomeScreen from "../components/HomeScreen";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ContextType } from "react";
 import type { Bottle } from "../api/schema";
 import { WineCard } from "../components/WineCard";
 import BottleDetail from "../screens/BottleDetail";
 import BottleEdit from "../screens/BottleEdit";
 import BottleTabBar from "../UI/BottleTabBar";
+import BottleForm from "../components/BottleForm";
+import { WineTypeOption } from "../UI/WineTypeBadge";
 
 const essentialBottle: Bottle = {
   id: "essential",
@@ -201,7 +204,10 @@ function controlStyle(html: string, label?: string) {
   const openingTag = html.match(/<(?:button|div)(?=[^>]*role="button")[^>]*>/g)
     ?.find((tag) => !label || tag.includes(`aria-label="${label}"`));
   assert.ok(openingTag, "Expected the interactive control to render");
+  return stylesForTag(openingTag);
+}
 
+function stylesForTag(openingTag: string) {
   // React Native Web is the renderer, but the test runner uses NativeWind's native interop.
   const sheet = (StyleSheet as unknown as { getSheet: () => { textContent: string } }).getSheet().textContent;
   const classes = openingTag.match(/class="([^"]*)"/)?.[1].split(" ") ?? [];
@@ -210,6 +216,44 @@ function controlStyle(html: string, label?: string) {
   );
   return [openingTag.match(/style="([^"]*)"/)?.[1], ...rules].join(";");
 }
+
+test("the bottle form offers all six localized wine types as radio choices", () => {
+  const noop = () => {};
+  const html = renderToStaticMarkup(
+    <NavigationContext.Provider value={{} as NonNullable<ContextType<typeof NavigationContext>>}>
+      <BottleForm onCancel={noop} onSubmit={noop} onStepChange={noop} isSubmitting={false} saveError={null} />
+    </NavigationContext.Provider>,
+  );
+  const radios = html.match(/<div(?=[^>]*role="radio")[^>]*>/g) ?? [];
+  assert.equal(radios.length, 6);
+  ["Rouge", "Blanc", "Rosé", "Pétillant", "Champagne", "Liquoreux"].forEach((label, index) => {
+    assert.ok(radios[index].includes(`aria-label="${label}"`));
+    assert.match(radios[index], /aria-checked="false"/);
+  });
+});
+
+test("the wine type outline hugs the colored pill inside a 48 dp touch target", () => {
+  for (const selected of [false, true]) {
+    const html = renderToStaticMarkup(
+      <WineTypeOption type="RED" selected={selected} onPress={() => {}} />,
+    );
+    const [, target, pill, label] = html.match(/^(<div[^>]*>)(<div[^>]*>)(<div[^>]*>)Rouge</) ?? [];
+    assert.ok(target && pill && label);
+    assert.match(target, new RegExp(`aria-checked="${selected}"`));
+    const targetStyle = stylesForTag(target);
+    assert.match(targetStyle, /min-height:48px/);
+    assert.match(targetStyle, /min-width:48px/);
+    assert.doesNotMatch(targetStyle, /border-(?:top-)?color:/);
+    const pillStyle = stylesForTag(pill);
+    assert.match(pillStyle, /min-height:36px/);
+    assert.match(pillStyle, /border-(?:top-)?width:2px/);
+    assert.match(pillStyle, /background-color:(?:#e8c4ad|rgba?\(232,196,173)/i);
+    assert.match(pillStyle, selected
+      ? /border-(?:top-)?color:(?:#1e1a14|rgba?\(30,26,20)/i
+      : /border-(?:top-)?color:(?:transparent|rgba\(0,0,0,0(?:\.0+)?\))/i);
+    assert.match(stylesForTag(label), /font-size:14px/);
+  }
+});
 
 test("native interop preserves the primary fill and secondary outline", () => {
   const noop = () => {};

@@ -53,14 +53,17 @@ const _deleteBottle = async (id: string): Promise<void> => {
   if (!response.ok) throw new Error("Impossible de supprimer la bouteille.");
 };
 
-export function useBottlesService(id?: string, archived?: boolean) {
-  const queryClient = useQueryClient();
-
-  const getAllBottles = useQuery({
+export function useBottleList(archived?: boolean) {
+  return useQuery({
     queryKey: [BOTTLE_QUERY, { archived }],
     queryFn: () => _getAllBottles(archived),
     staleTime: Infinity,
   });
+}
+
+export function useBottlesService(id?: string, archived?: boolean) {
+  const queryClient = useQueryClient();
+  const getAllBottles = useBottleList(archived);
 
   const getBottle = useQuery({
     queryKey: [BOTTLE_QUERY, id],

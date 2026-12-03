@@ -18,6 +18,10 @@ import AgingDurationField from "../components/AgingDurationField";
 import { estimateAging } from "../api/agingEstimateApi";
 import { useBottlesService } from "../api/apiState";
 import { WineTypeOption } from "../UI/WineTypeBadge";
+import AppHeader from "../UI/AppHeader";
+import ReadyToDrink from "../screens/ReadyToDrink";
+import { ReadyToDrinkContext } from "../components/ReadyToDrinkProvider";
+import { readyToDrinkWines } from "../components/readyToDrink";
 
 const essentialBottle: Bottle = {
   id: "essential",
@@ -48,13 +52,72 @@ const metrics = {
   insets: { top: 0, right: 0, bottom: 0, left: 0 },
 };
 
+test("ready wines roll over on January 1 and sort by readiness year then name", () => {
+  const asOfDecember = new Date(2025, 11, 31, 23, 59);
+  const asOfJanuary = new Date(2026, 0, 1);
+  const bottles = [
+    { ...completeBottle, id: "z", cuvee: "Zéphyr", vintage: 2022, agingYears: 4 },
+    { ...completeBottle, id: "a", cuvee: "Érable", vintage: 2026, agingYears: 0 },
+    { ...completeBottle, id: "old", vintage: 2018, agingYears: 5 },
+    { ...completeBottle, id: "future", vintage: 2023, agingYears: 4 },
+    { ...completeBottle, id: "missing", agingYears: null },
+    { ...completeBottle, id: "non-vintage", vintage: 0, agingYears: 2 },
+    { ...completeBottle, id: "archived", archived: true, agingYears: 2 },
+    { ...completeBottle, id: "empty", quantity: 0, agingYears: 2 },
+  ];
+  assert.deepEqual(readyToDrinkWines(bottles, asOfDecember).map(({ bottle }) => bottle.id), ["old"]);
+  assert.deepEqual(readyToDrinkWines(bottles, asOfJanuary).map(({ bottle, readyYear }) => [bottle.id, readyYear]), [
+    ["old", 2023], ["a", 2026], ["z", 2026],
+  ]);
+});
+
+test("the ready-to-drink screen renders the count and an accessible compact list", () => {
+  const wines = readyToDrinkWines([{ ...completeBottle, vintage: 2018, agingYears: 5 }], new Date(2026, 0, 1));
+  const html = renderReadyToDrink(wines);
+  assertFields(html, ["Prêts à boire", "1 vin prêt à boire", completeBottle.cuvee!]);
+  assert.match(html, /aria-label="Les Hautes Terrasses, millésime 2018, 3 bouteilles, prêt depuis 2023"/i);
+  assert.match(html, /2018 · 3 bouteilles · Prêt depuis 2023/);
+  assert.match(html, /aria-label="Prêts à boire, 1 vin"/);
+  assertMissingFields(html, ["28,50", completeBottle.notes!]);
+});
+
+test("the ready-to-drink screen distinguishes loading, empty and failed queries", () => {
+  const empty = renderReadyToDrink([]);
+  assertFields(empty, ["Aucun vin prêt à boire", "Seuls les vins dont la durée de garde est renseignée et atteinte apparaissent ici."]);
+  assert.match(empty, /aria-label="Prêts à boire"/);
+  assertMissingFields(renderReadyToDrink([], null, true), ["Aucun vin prêt à boire", "Réessayer"]);
+  const failure = renderReadyToDrink([], new Error("Impossible de charger les bouteilles."));
+  assertFields(failure, ["Réessayer", "Impossible de charger les bouteilles."]);
+  assertMissingFields(failure, ["Aucun vin prêt à boire"]);
+});
+
+function renderReadyToDrink(
+  wines: ReturnType<typeof readyToDrinkWines>,
+  error: Error | null = null,
+  isLoading = false,
+) {
+  type Props = ComponentProps<typeof ReadyToDrink>;
+  const navigation = { isFocused: () => false } as unknown as Props["navigation"];
+  return renderToStaticMarkup(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <NavigationContext.Provider value={navigation}>
+        <ReadyToDrinkContext.Provider value={{ wines, error, isLoading, open: () => {}, refetch: async () => ({}) }}>
+          <AppHeader title="Accueil" />
+          <ReadyToDrink navigation={navigation} route={{ key: "ready", name: "ReadyToDrink" }} />
+        </ReadyToDrinkContext.Provider>
+      </NavigationContext.Provider>
+    </SafeAreaProvider>,
+  );
+}
+
 test("archiving a bottle refreshes both the cellar and the archive", async (t) => {
   const client = new QueryClient();
   const cellarKey = ["bottles", { archived: false }];
   const archivesKey = ["bottles", { archived: true }];
-  client.setQueryData(cellarKey, [completeBottle]);
+  const readyBottle = { ...completeBottle, agingYears: 5 };
+  client.setQueryData(cellarKey, [readyBottle]);
   client.setQueryData(archivesKey, []);
-  const archivedBottle = { ...completeBottle, quantity: 0, archived: true };
+  const archivedBottle = { ...readyBottle, quantity: 0, archived: true };
   const updates: Array<{ quantity: number }> = [];
   t.mock.method(globalThis, "fetch", async (url: string, init?: RequestInit) => {
     if (init?.method === "PATCH") {
@@ -82,10 +145,12 @@ test("archiving a bottle refreshes both the cellar and the archive", async (t) =
   });
   try {
     assert.ok(archiveBottle);
+    assert.equal(readyToDrinkWines(client.getQueryData<Bottle[]>(cellarKey) ?? []).length, 1);
     await archiveBottle({ id: completeBottle.id, quantity: 0, notes: null });
     assert.equal(updates[0]?.quantity, 0);
     assert.deepEqual(client.getQueryData(cellarKey), []);
     assert.deepEqual(client.getQueryData(archivesKey), [JSON.parse(JSON.stringify(archivedBottle))]);
+    assert.deepEqual(readyToDrinkWines(client.getQueryData<Bottle[]>(cellarKey) ?? []), []);
   } finally {
     unsubscribe.forEach((remove) => remove());
     client.clear();

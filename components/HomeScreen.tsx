@@ -1,4 +1,4 @@
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,6 +7,7 @@ import AppHeader from "../UI/AppHeader";
 import ErrorOverlay from "../UI/ErrorOverlay";
 import { WINE_TYPE_LABELS } from "../UI/WineTypeBadge";
 import { useBottlesService } from "../api/apiState";
+import { useBottleScreenRefresh } from "../api/useBottleScreenRefresh";
 import { BottlePages } from "../constants/bottlePages";
 import { GlobalStyles } from "../constants/styles";
 import { WineCard } from "./WineCard";
@@ -34,6 +35,7 @@ function SectionHeading({ title, onPress }: { title: string; onPress: () => void
 
 export default function HomeScreen({ navigation }: BottomTabScreenProps<BottomTabsParamList, typeof BottlePages.Accueil>) {
   const { getAllBottles } = useBottlesService(undefined, false);
+  const refresh = useBottleScreenRefresh(getAllBottles.refetch);
   const bottles = getAllBottles.data ?? [];
   const recent = [...bottles].sort((a, b) => new Date(b.creationDate ?? 0).getTime() - new Date(a.creationDate ?? 0).getTime()).slice(0, 4);
   const stats = [
@@ -47,7 +49,13 @@ export default function HomeScreen({ navigation }: BottomTabScreenProps<BottomTa
     ?.navigate(BottlePages.BottleDetail, { id });
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.scroll}
+      refreshControl={
+        <RefreshControl refreshing={getAllBottles.isRefetching} onRefresh={refresh} />
+      }
+    >
       <AppHeader title="Accueil">
         {getAllBottles.isLoading ? (
           <ActivityIndicator color={colors.terraMuted} />

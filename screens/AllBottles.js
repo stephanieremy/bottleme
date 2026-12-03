@@ -8,6 +8,7 @@ import LoadingOverlay from "../UI/LoadingOverlay";
 import ErrorOverlay from "../UI/ErrorOverlay";
 import { WINE_TYPE_LABELS } from "../UI/WineTypeBadge";
 import { useBottlesService } from "../api/apiState";
+import { useBottleScreenRefresh } from "../api/useBottleScreenRefresh";
 import { GlobalStyles } from "../constants/styles";
 
 const { colors } = GlobalStyles;
@@ -16,6 +17,7 @@ function AllBottles({ route, navigation }) {
   const wineType = route.params?.wineType;
   const archived = route.params?.archived ?? false;
   const { getAllBottles } = useBottlesService(undefined, archived);
+  const refresh = useBottleScreenRefresh(getAllBottles.refetch);
   const bottles = getAllBottles.data ?? [];
   const visibleBottles = wineType ? bottles.filter((bottle) => bottle.type === wineType) : bottles;
   const count = visibleBottles.length;
@@ -31,6 +33,8 @@ function AllBottles({ route, navigation }) {
     <BottlesOutput
       bottles={visibleBottles}
       fallbackText={emptyMessage}
+      refreshing={getAllBottles.isRefetching}
+      onRefresh={refresh}
     />
   );
   if (getAllBottles.isLoading) {

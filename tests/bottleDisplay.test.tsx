@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, QueryObserver } from "@tanstack/react-query";
 import { NavigationContext } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native";
@@ -16,6 +16,7 @@ import BottleTabBar from "../UI/BottleTabBar";
 import BottleForm from "../components/BottleForm";
 import AgingDurationField from "../components/AgingDurationField";
 import { estimateAging } from "../api/agingEstimateApi";
+import { useBottlesService } from "../api/apiState";
 import { WineTypeOption } from "../UI/WineTypeBadge";
 
 const essentialBottle: Bottle = {
@@ -47,6 +48,50 @@ const metrics = {
   insets: { top: 0, right: 0, bottom: 0, left: 0 },
 };
 
+test("archiving a bottle refreshes both the cellar and the archive", async (t) => {
+  const client = new QueryClient();
+  const cellarKey = ["bottles", { archived: false }];
+  const archivesKey = ["bottles", { archived: true }];
+  client.setQueryData(cellarKey, [completeBottle]);
+  client.setQueryData(archivesKey, []);
+  const archivedBottle = { ...completeBottle, quantity: 0, archived: true };
+  const updates: Array<{ quantity: number }> = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init?: RequestInit) => {
+    if (init?.method === "PATCH") {
+      assert.match(url, /\/bottle\/complete\/tasting$/);
+      updates.push(JSON.parse(String(init.body)));
+      return Response.json(archivedBottle);
+    }
+    return Response.json(url.endsWith("?archived=true") ? [archivedBottle] : []);
+  });
+
+  let archiveBottle: ReturnType<typeof useBottlesService>["updateTasting"]["mutateAsync"] | undefined;
+  function BottleQueries() {
+    archiveBottle = useBottlesService(undefined, false).updateTasting.mutateAsync;
+    useBottlesService(undefined, true);
+    return null;
+  }
+  renderToStaticMarkup(
+    <QueryClientProvider client={client}><BottleQueries /></QueryClientProvider>,
+  );
+  const unsubscribe = [cellarKey, archivesKey].map((queryKey) => {
+    const query = client.getQueryCache().find({ queryKey, exact: true });
+    assert.ok(query?.options.queryFn);
+    const observer = new QueryObserver(client, { ...query.options, queryKey, staleTime: Infinity });
+    return observer.subscribe(() => {});
+  });
+  try {
+    assert.ok(archiveBottle);
+    await archiveBottle({ id: completeBottle.id, quantity: 0, notes: null });
+    assert.equal(updates[0]?.quantity, 0);
+    assert.deepEqual(client.getQueryData(cellarKey), []);
+    assert.deepEqual(client.getQueryData(archivesKey), [JSON.parse(JSON.stringify(archivedBottle))]);
+  } finally {
+    unsubscribe.forEach((remove) => remove());
+    client.clear();
+  }
+});
+
 function renderDetail(bottle: Bottle) {
   const client = new QueryClient();
   client.setQueryData(["bottles", bottle.id], bottle);
@@ -61,7 +106,9 @@ function renderDetail(bottle: Bottle) {
   return renderToStaticMarkup(
     <QueryClientProvider client={client}>
       <SafeAreaProvider initialMetrics={metrics}>
-        <BottleDetail route={route} navigation={navigation} />
+        <NavigationContext.Provider value={navigation}>
+          <BottleDetail route={route} navigation={navigation} />
+        </NavigationContext.Provider>
       </SafeAreaProvider>
     </QueryClientProvider>,
   );
@@ -327,11 +374,13 @@ test("native interop preserves the visible cellar card surface", () => {
 test("native interop preserves the width and outline of the home wine tiles", () => {
   const client = new QueryClient();
   client.setQueryData(["bottles", { archived: false }], [completeBottle]);
+  const navigation = {} as ComponentProps<typeof HomeScreen>["navigation"];
   const html = renderToStaticMarkup(
     <QueryClientProvider client={client}>
       <SafeAreaProvider initialMetrics={metrics}>
-        <HomeScreen navigation={{} as ComponentProps<typeof HomeScreen>["navigation"]}
-          route={{ key: "home", name: "Accueil" }} />
+        <NavigationContext.Provider value={navigation}>
+          <HomeScreen navigation={navigation} route={{ key: "home", name: "Accueil" }} />
+        </NavigationContext.Provider>
       </SafeAreaProvider>
     </QueryClientProvider>,
   );

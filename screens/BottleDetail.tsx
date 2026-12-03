@@ -2,6 +2,7 @@ import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRef, useState, type ReactNode } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useBottlesService } from "../api/apiState";
+import { useBottleScreenRefresh } from "../api/useBottleScreenRefresh";
 import { GlobalStyles } from "../constants/styles";
 import { BottlePages } from "../constants/bottlePages";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -47,6 +48,7 @@ function BottleDetail({ route, navigation }: BottleDetailProps) {
   const [confirming, setConfirming] = useState(false);
   const deleting = useRef(false);
   const { getBottle, deleteBottle } = useBottlesService(bottleId);
+  useBottleScreenRefresh(getBottle.refetch);
 
   async function deleteBottleHandler() {
     if (deleting.current) return;

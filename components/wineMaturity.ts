@@ -3,7 +3,7 @@ import { bottleIdentity } from "./bottleDisplay";
 
 const wineNameOrder = new Intl.Collator("fr", { sensitivity: "base" });
 
-export function readyToDrinkWines(bottles: Bottle[], today = new Date()) {
+export function getMatureWines(bottles: Bottle[], today = new Date()) {
   const year = today.getFullYear();
   return bottles.flatMap((bottle) => {
     const { vintage, agingYears } = bottle;
@@ -13,7 +13,7 @@ export function readyToDrinkWines(bottles: Bottle[], today = new Date()) {
       return [];
     }
 
-    const readyYear = vintage + agingYears;
-    return readyYear <= year ? [{ bottle, readyYear, title: bottleIdentity(bottle).title }] : [];
-  }).sort((a, b) => a.readyYear - b.readyYear || wineNameOrder.compare(a.title, b.title));
+    const drinkFromYear = vintage + agingYears;
+    return drinkFromYear <= year ? [{ bottle, drinkFromYear, title: bottleIdentity(bottle).title }] : [];
+  }).sort((a, b) => a.drinkFromYear - b.drinkFromYear || wineNameOrder.compare(a.title, b.title));
 }

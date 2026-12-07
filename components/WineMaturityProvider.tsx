@@ -2,20 +2,20 @@ import { createContext, useCallback, useEffect, useMemo, useState, type ReactNod
 import { AppState } from "react-native";
 import type { RefetchOptions } from "@tanstack/react-query";
 import { useBottleList } from "../api/apiState";
-import { readyToDrinkWines } from "./readyToDrink";
+import { getMatureWines } from "./wineMaturity";
 
-export const ReadyToDrinkContext = createContext<{
-  wines: ReturnType<typeof readyToDrinkWines>;
+export const WineMaturityContext = createContext<{
+  wines: ReturnType<typeof getMatureWines>;
   error: Error | null;
   isLoading: boolean;
   refetch: (options?: RefetchOptions) => Promise<unknown>;
   open: () => void;
 } | null>(null);
 
-export function ReadyToDrinkProvider({ open, children }: { open: () => void; children: ReactNode }) {
+export function WineMaturityProvider({ open, children }: { open: () => void; children: ReactNode }) {
   const { data, error, isLoading, refetch } = useBottleList(false);
   const [today, setToday] = useState(() => new Date());
-  const wines = useMemo(() => readyToDrinkWines(data ?? [], today), [data, today]);
+  const wines = useMemo(() => getMatureWines(data ?? [], today), [data, today]);
   const openList = useCallback(() => {
     setToday(new Date());
     open();
@@ -32,8 +32,8 @@ export function ReadyToDrinkProvider({ open, children }: { open: () => void; chi
   }, [refetch]);
 
   return (
-    <ReadyToDrinkContext.Provider value={{ wines, error, isLoading, refetch, open: openList }}>
+    <WineMaturityContext.Provider value={{ wines, error, isLoading, refetch, open: openList }}>
       {children}
-    </ReadyToDrinkContext.Provider>
+    </WineMaturityContext.Provider>
   );
 }

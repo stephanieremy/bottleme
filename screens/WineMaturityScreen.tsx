@@ -6,7 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import type { RootStackParamList } from "../App";
 import { useBottleScreenRefresh } from "../api/useBottleScreenRefresh";
-import { ReadyToDrinkContext } from "../components/ReadyToDrinkProvider";
+import { WineMaturityContext } from "../components/WineMaturityProvider";
 import { bottleStock } from "../components/bottleDisplay";
 import { BottlePages } from "../constants/bottlePages";
 import { GlobalStyles } from "../constants/styles";
@@ -15,11 +15,11 @@ import LoadingOverlay from "../UI/LoadingOverlay";
 
 const { colors } = GlobalStyles;
 
-type ScreenProps = NativeStackScreenProps<RootStackParamList, typeof BottlePages.ReadyToDrink>;
+type ScreenProps = NativeStackScreenProps<RootStackParamList, typeof BottlePages.WineMaturity>;
 
-export default function ReadyToDrink({ navigation }: ScreenProps) {
-  const data = useContext(ReadyToDrinkContext);
-  if (!data) throw new Error("ReadyToDrink requires ReadyToDrinkProvider");
+export default function WineMaturityScreen({ navigation }: ScreenProps) {
+  const data = useContext(WineMaturityContext);
+  if (!data) throw new Error("WineMaturityScreen requires WineMaturityProvider");
   const { wines, error, isLoading, refetch } = data;
   const refresh = useBottleScreenRefresh(refetch);
   const isFocused = useIsFocused();
@@ -30,19 +30,19 @@ export default function ReadyToDrink({ navigation }: ScreenProps) {
     <FlatList
       data={wines}
       keyExtractor={({ bottle }) => bottle.id}
-      renderItem={({ item: { bottle, readyYear, title } }) => {
+      renderItem={({ item: { bottle, drinkFromYear, title } }) => {
         const stock = bottleStock(bottle);
         return (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${title}, millésime ${bottle.vintage}, ${stock}, prêt depuis ${readyYear}`}
+            accessibilityLabel={`${title}, millésime ${bottle.vintage}, ${stock}, prêt depuis ${drinkFromYear}`}
             onPress={() => navigation.push(BottlePages.BottleDetail, { id: bottle.id })}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
           >
             <View style={styles.wine}>
               <Text style={styles.wineName}>{title}</Text>
               <Text style={styles.metadata}>
-                {bottle.vintage} · {stock} · Prêt depuis {readyYear}
+                {bottle.vintage} · {stock} · Prêt depuis {drinkFromYear}
               </Text>
             </View>
             <Image source={require("../assets/bottle-detail-back.png")} style={styles.chevron} tintColor={colors.inkMid} accessible={false} />

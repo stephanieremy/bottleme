@@ -8,8 +8,8 @@ import BottleDetail from "./screens/BottleDetail";
 import BottleEdit from "./screens/BottleEdit";
 import AllBottles from "./screens/AllBottles";
 import HomeScreen from "./components/HomeScreen";
-import ReadyToDrink from "./screens/ReadyToDrink";
-import { ReadyToDrinkProvider } from "./components/ReadyToDrinkProvider";
+import WineMaturityScreen from "./screens/WineMaturityScreen";
+import { WineMaturityProvider } from "./components/WineMaturityProvider";
 import { BottlePages } from "./constants/bottlePages";
 import BottleTabBar from "./UI/BottleTabBar";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -31,7 +31,7 @@ import {
 export type RootStackParamList = {
   BottlesOverview: undefined;
   [BottlePages.Archives]: { archived: true };
-  [BottlePages.ReadyToDrink]: undefined;
+  [BottlePages.WineMaturity]: undefined;
   [BottlePages.ManageBottle]: undefined;
   [BottlePages.BottleDetail]: { id: string };
   [BottlePages.BottleEdit]: { id: string };
@@ -47,8 +47,8 @@ const navigationRef = createNavigationContainerRef<RootStackParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const BottomTabs = createBottomTabNavigator<BottomTabsParamList>();
 
-function openReadyToDrink() {
-  if (navigationRef.isReady()) navigationRef.navigate(BottlePages.ReadyToDrink);
+function openWineMaturity() {
+  if (navigationRef.isReady()) navigationRef.navigate(BottlePages.WineMaturity);
 }
 
 function BottlesOverview({ navigation }: NativeStackScreenProps<RootStackParamList, "BottlesOverview">) {
@@ -80,7 +80,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="light" />
-      <ReadyToDrinkProvider open={openReadyToDrink}>
+      <WineMaturityProvider open={openWineMaturity}>
         <NavigationContainer ref={navigationRef}>
           <Stack.Navigator
             screenOptions={{
@@ -99,8 +99,8 @@ export default function App() {
               options={{ headerShown: false }}
             />
             <Stack.Screen
-              name={BottlePages.ReadyToDrink}
-              component={ReadyToDrink}
+              name={BottlePages.WineMaturity}
+              component={WineMaturityScreen}
               options={{ headerShown: false }}
             />
             <Stack.Screen
@@ -120,7 +120,7 @@ export default function App() {
             />
           </Stack.Navigator>
         </NavigationContainer>
-      </ReadyToDrinkProvider>
+      </WineMaturityProvider>
     </QueryClientProvider>
   );
 }

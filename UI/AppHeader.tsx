@@ -2,7 +2,7 @@ import { useContext, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GlobalStyles } from "../constants/styles";
-import { ReadyToDrinkContext } from "../components/ReadyToDrinkProvider";
+import { WineMaturityContext } from "../components/WineMaturityProvider";
 
 const { colors } = GlobalStyles;
 
@@ -11,23 +11,23 @@ export default function AppHeader({ title, onBack, children }: {
   onBack?: () => void;
   children?: ReactNode;
 }) {
-  const readyToDrink = useContext(ReadyToDrinkContext);
-  const count = readyToDrink?.wines.length ?? 0;
+  const wineMaturity = useContext(WineMaturityContext);
+  const count = wineMaturity?.wines.length ?? 0;
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.header}>
       <View style={styles.brandRow}>
         <Image source={require("../assets/vinotheque-logo.png")} style={styles.logo} />
         <Text style={styles.brand}>Vinothèque</Text>
         <View style={styles.decorations}>
-          {readyToDrink && (
+          {wineMaturity && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={count === 0 || readyToDrink.error ? "Prêts à boire" : `Prêts à boire, ${count} ${count === 1 ? "vin" : "vins"}`}
-              onPress={readyToDrink.open}
+              accessibilityLabel={count === 0 || wineMaturity.error ? "Prêts à boire" : `Prêts à boire, ${count} ${count === 1 ? "vin" : "vins"}`}
+              onPress={wineMaturity.open}
               style={({ pressed }) => [styles.readyButton, pressed && styles.pressed]}
             >
               <Image source={require("../assets/ready-to-drink-bottle.png")} style={styles.readyIcon} accessible={false} />
-              {count > 0 && !readyToDrink.error && (
+              {count > 0 && !wineMaturity.error && (
                 <View style={styles.badge} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                   <Text style={styles.badgeLabel} maxFontSizeMultiplier={1.3}>{count > 99 ? "99+" : count}</Text>
                 </View>

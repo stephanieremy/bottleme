@@ -2,12 +2,12 @@ import { StyleSheet, Text, View } from "react-native";
 import Button from "./Button";
 import { GlobalStyles } from "../constants/styles";
 
-function ErrorOverlay({ message, onConfirm }) {
+function ErrorOverlay({ message, onConfirm, confirmLabel = "OK" }) {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Une erreur est survenue</Text>
       <Text style={styles.text}>{message}</Text>
-      <Button onPress={onConfirm}>OK</Button>
+      <Button onPress={onConfirm}>{confirmLabel}</Button>
     </View>
   );
 }

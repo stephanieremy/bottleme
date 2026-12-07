@@ -1,6 +1,6 @@
 import "./global.css";
 import { StatusBar } from "expo-status-bar";
-import { NavigationContainer } from "@react-navigation/native";
+import { createNavigationContainerRef, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import ManageBottle from "./screens/ManageBottle";
@@ -8,6 +8,8 @@ import BottleDetail from "./screens/BottleDetail";
 import BottleEdit from "./screens/BottleEdit";
 import AllBottles from "./screens/AllBottles";
 import HomeScreen from "./components/HomeScreen";
+import WineMaturityScreen from "./screens/WineMaturityScreen";
+import { WineMaturityProvider } from "./components/WineMaturityProvider";
 import { BottlePages } from "./constants/bottlePages";
 import BottleTabBar from "./UI/BottleTabBar";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -29,6 +31,7 @@ import {
 export type RootStackParamList = {
   BottlesOverview: undefined;
   [BottlePages.Archives]: { archived: true };
+  [BottlePages.WineMaturity]: undefined;
   [BottlePages.ManageBottle]: undefined;
   [BottlePages.BottleDetail]: { id: string };
   [BottlePages.BottleEdit]: { id: string };
@@ -40,8 +43,13 @@ export type BottomTabsParamList = {
 };
 
 const queryClient = new QueryClient();
+const navigationRef = createNavigationContainerRef<RootStackParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const BottomTabs = createBottomTabNavigator<BottomTabsParamList>();
+
+function openWineMaturity() {
+  if (navigationRef.isReady()) navigationRef.navigate(BottlePages.WineMaturity);
+}
 
 function BottlesOverview({ navigation }: NativeStackScreenProps<RootStackParamList, "BottlesOverview">) {
   return (
@@ -72,40 +80,47 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="light" />
-      <NavigationContainer>
-        <Stack.Navigator
-          screenOptions={{
-            headerStyle: { backgroundColor: "#1E1A14" },
-            headerTintColor: "white",
-          }}
-        >
-          <Stack.Screen
-            name="BottlesOverview"
-            component={BottlesOverview}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name={BottlePages.Archives}
-            component={AllBottles}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name={BottlePages.ManageBottle}
-            component={ManageBottle}
-            options={{ presentation: "modal", headerShown: false, gestureEnabled: false }}
-          />
-          <Stack.Screen
-            name={BottlePages.BottleDetail}
-            component={BottleDetail}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name={BottlePages.BottleEdit}
-            component={BottleEdit}
-            options={{ presentation: "modal", headerShown: false }}
-          />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <WineMaturityProvider open={openWineMaturity}>
+        <NavigationContainer ref={navigationRef}>
+          <Stack.Navigator
+            screenOptions={{
+              headerStyle: { backgroundColor: "#1E1A14" },
+              headerTintColor: "white",
+            }}
+          >
+            <Stack.Screen
+              name="BottlesOverview"
+              component={BottlesOverview}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name={BottlePages.Archives}
+              component={AllBottles}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name={BottlePages.WineMaturity}
+              component={WineMaturityScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name={BottlePages.ManageBottle}
+              component={ManageBottle}
+              options={{ presentation: "modal", headerShown: false, gestureEnabled: false }}
+            />
+            <Stack.Screen
+              name={BottlePages.BottleDetail}
+              component={BottleDetail}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name={BottlePages.BottleEdit}
+              component={BottleEdit}
+              options={{ presentation: "modal", headerShown: false }}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </WineMaturityProvider>
     </QueryClientProvider>
   );
 }

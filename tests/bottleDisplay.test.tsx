@@ -81,8 +81,8 @@ test("the ready-to-drink screen renders the count and an accessible compact list
   assertMissingFields(html, ["28,50", completeBottle.notes!]);
 });
 
-test("the header keeps the bottle icon alongside a single-line count", () => {
-  for (const [count, badge] of [[9, "9"], [27, "27"], [100, "99+"]] as const) {
+test("the header attaches a single-line badge to the bottle icon", () => {
+  for (const [count, badge] of [[0, null], [1, "1"], [27, "27"], [100, "99+"]] as const) {
     const wines = getMatureWines(Array.from({ length: count }, (_, index) => ({
       ...completeBottle, id: String(index), agingYears: 5,
     })), new Date(2026, 0, 1));
@@ -93,12 +93,18 @@ test("the header keeps the bottle icon alongside a single-line count", () => {
         </WineMaturityContext.Provider>
       </SafeAreaProvider>,
     );
-    const labelIndex = html.indexOf(`aria-label="Prêts à boire, ${count} vins"`);
+    const accessibleName = count === 0 ? "Prêts à boire" : `Prêts à boire, ${count} ${count === 1 ? "vin" : "vins"}`;
+    const labelIndex = html.indexOf(`aria-label="${accessibleName}"`);
     assert.ok(labelIndex >= 0);
     const button = html.slice(labelIndex, html.indexOf(">SR<", labelIndex));
     assert.match(button, /<img\b/);
-    assert.match(button, /r-whiteSpace-/);
-    assertFields(button, [badge]);
+    if (badge == null) {
+      assert.doesNotMatch(button, /top:2px;right:0/);
+    } else {
+      assert.match(button, /position:absolute;top:2px;right:0/);
+      assert.match(button, /r-whiteSpace-/);
+      assertFields(button, [badge]);
+    }
   }
 });
 

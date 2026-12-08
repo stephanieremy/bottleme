@@ -10,6 +10,7 @@ import type { RootStackParamList } from "../App";
 import { WineTypeBadge } from "../UI/WineTypeBadge";
 import { WINE_REGION_LABELS } from "../constants/wineRegions";
 import { bottleIdentity, bottleStock } from "../components/bottleDisplay";
+import { getMatureYear } from "../components/wineMaturity";
 import AppHeader from "../UI/AppHeader";
 import Button from "../UI/Button";
 import LoadingOverlay from "../UI/LoadingOverlay";
@@ -82,6 +83,7 @@ function BottleDetail({ route, navigation }: BottleDetailProps) {
     const notes = bottle.notes?.trim();
     const stock = bottleStock(bottle);
     const { price, agingYears } = bottle;
+    const isReadyToDrink = getMatureYear(bottle) != null;
 
     content = (
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
@@ -93,6 +95,7 @@ function BottleDetail({ route, navigation }: BottleDetailProps) {
             </View>
           </View>
           <Text accessibilityRole="header" style={styles.name}>{title}</Text>
+          {isReadyToDrink && <Text style={styles.maturityBadge}>Prêt à boire</Text>}
           {!!origin && <Text style={styles.origin}>{origin}</Text>}
           {!!regionLabel && (
             <View style={styles.region}>
@@ -106,7 +109,7 @@ function BottleDetail({ route, navigation }: BottleDetailProps) {
             <View style={styles.stats}>
               {stock && <DetailValue label="Stock" value={stock} />}
               {price != null && <DetailValue label="Prix par bouteille" value={priceFormat.format(price)} />}
-              {agingYears != null && <DetailValue label="Durée de garde" value={`${agingYears} ${agingYears === 1 ? "an" : "ans"} après le millésime`} />}
+              {agingYears != null && <DetailValue label="Durée de garde" value={`${agingYears} ${agingYears === 1 ? "an" : "ans"}`} />}
             </View>
           </DetailSection>
         )}
@@ -165,6 +168,10 @@ const styles = StyleSheet.create({
   type: { marginLeft: "auto" },
   vintage: { color: colors.goldText, fontFamily: "PlayfairDisplay", fontSize: 25 },
   name: { color: colors.ink, fontFamily: "PlayfairDisplay", fontSize: 30 },
+  maturityBadge: {
+    alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4,
+    backgroundColor: colors.sageMuted, color: colors.sageText, fontFamily: "DMSansMedium", fontSize: 14,
+  },
   origin: { color: colors.ink, fontFamily: "CormorantGaramond", fontSize: 19 },
   region: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
   regionLabel: { color: colors.inkMid, fontFamily: "DMSans", fontSize: 14 },

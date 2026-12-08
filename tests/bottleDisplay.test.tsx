@@ -81,6 +81,27 @@ test("the ready-to-drink screen renders the count and an accessible compact list
   assertMissingFields(html, ["28,50", completeBottle.notes!]);
 });
 
+test("the header keeps the bottle icon alongside a single-line count", () => {
+  for (const [count, badge] of [[9, "9"], [27, "27"], [100, "99+"]] as const) {
+    const wines = getMatureWines(Array.from({ length: count }, (_, index) => ({
+      ...completeBottle, id: String(index), agingYears: 5,
+    })), new Date(2026, 0, 1));
+    const html = renderToStaticMarkup(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <WineMaturityContext.Provider value={{ wines, error: null, isLoading: false, open: () => {}, refetch: async () => ({}) }}>
+          <AppHeader title="Accueil" />
+        </WineMaturityContext.Provider>
+      </SafeAreaProvider>,
+    );
+    const labelIndex = html.indexOf(`aria-label="Prêts à boire, ${count} vins"`);
+    assert.ok(labelIndex >= 0);
+    const button = html.slice(labelIndex, html.indexOf(">SR<", labelIndex));
+    assert.match(button, /<img\b/);
+    assert.match(button, /r-whiteSpace-/);
+    assertFields(button, [badge]);
+  }
+});
+
 test("the ready-to-drink screen distinguishes loading, empty and failed queries", () => {
   const empty = renderWineMaturityScreen([]);
   assertFields(empty, ["Aucun vin prêt à boire", "Seuls les vins dont la durée de garde est renseignée et atteinte apparaissent ici."]);
@@ -255,9 +276,20 @@ test("a tasting section shows comments alongside the standard region label", () 
 });
 
 test("the detail displays a saved aging duration, including zero", () => {
-  assertFields(renderDetail({ ...essentialBottle, agingYears: 3 }), ["Durée de garde", "3 ans après le millésime"]);
-  assertFields(renderDetail({ ...essentialBottle, agingYears: 0 }), ["Durée de garde", "0 ans après le millésime"]);
+  const detail = renderDetail({ ...completeBottle, agingYears: 3 });
+  assertFields(detail, ["Durée de garde", "3 ans", "Prêt à boire"]);
+  assertMissingFields(detail, ["après le millésime"]);
+  assertFields(renderDetail({ ...essentialBottle, agingYears: 1 }), ["Durée de garde", "1 an"]);
+  assertFields(renderDetail({ ...essentialBottle, agingYears: 0 }), ["Durée de garde", "0 ans"]);
   assertMissingFields(renderDetail(essentialBottle), ["Durée de garde"]);
+  for (const bottle of [
+    essentialBottle,
+    { ...completeBottle, vintage: 2099, agingYears: 3 },
+    { ...completeBottle, archived: true, agingYears: 0 },
+    { ...completeBottle, quantity: 0, agingYears: 0 },
+  ]) {
+    assertMissingFields(renderDetail(bottle), ["Prêt à boire"]);
+  }
 });
 
 test("the aging duration field has a numeric input, fixed unit and estimate action", () => {

@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GlobalStyles } from "../constants/styles";
 import { WineMaturityContext } from "../components/WineMaturityProvider";
@@ -13,6 +13,8 @@ export default function AppHeader({ title, onBack, children }: {
 }) {
   const wineMaturity = useContext(WineMaturityContext);
   const count = wineMaturity?.wines.length ?? 0;
+  const showCount = count > 0 && !wineMaturity?.error;
+  const badgeWidth = count > 99 ? 44 : count > 9 ? 32 : 24;
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.header}>
       <View style={styles.brandRow}>
@@ -20,19 +22,20 @@ export default function AppHeader({ title, onBack, children }: {
         <Text style={styles.brand}>Vinothèque</Text>
         <View style={styles.decorations}>
           {wineMaturity && (
-            <Pressable
+            <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel={count === 0 || wineMaturity.error ? "Prêts à boire" : `Prêts à boire, ${count} ${count === 1 ? "vin" : "vins"}`}
+              accessibilityLabel={showCount ? `Prêts à boire, ${count} ${count === 1 ? "vin" : "vins"}` : "Prêts à boire"}
               onPress={wineMaturity.open}
-              style={({ pressed }) => [styles.readyButton, pressed && styles.pressed]}
+              activeOpacity={0.75}
+              style={styles.readyButton}
             >
-              <Image source={require("../assets/ready-to-drink-bottle.png")} style={styles.readyIcon} accessible={false} />
-              {count > 0 && !wineMaturity.error && (
-                <View style={styles.badge} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <Text style={styles.badgeLabel} maxFontSizeMultiplier={1.3}>{count > 99 ? "99+" : count}</Text>
+              <Image source={require("../assets/ready-to-drink-bottle.png")} style={styles.readyIcon} resizeMode="contain" accessible={false} />
+              {showCount && (
+                <View style={[styles.badge, { width: badgeWidth }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <Text style={styles.badgeLabel} numberOfLines={1} maxFontSizeMultiplier={1.3}>{count > 99 ? "99+" : count}</Text>
                 </View>
               )}
-            </Pressable>
+            </TouchableOpacity>
           )}
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar}>
             <Text style={styles.initials}>SR</Text>
@@ -56,11 +59,10 @@ const styles = StyleSheet.create({
   brandRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, marginVertical: -7 },
   logo: { width: 34, height: 34, borderRadius: 17 },
   brand: { flex: 1, color: colors.bgAlt, fontFamily: "CormorantGaramond", fontSize: 25 },
-  decorations: { flexDirection: "row", alignItems: "center", gap: 2 },
-  readyButton: { width: 48, minHeight: 48, alignItems: "flex-start", justifyContent: "center", paddingLeft: 6 },
-  readyIcon: { width: 24, height: 24 },
-  pressed: { opacity: 0.75 },
-  badge: { position: "absolute", top: 0, right: 2, borderRadius: 999, minWidth: 22, minHeight: 22, paddingHorizontal: 5, justifyContent: "center", alignItems: "center", backgroundColor: colors.terraMuted },
+  decorations: { flexDirection: "row", alignItems: "center", flexShrink: 0, gap: 4 },
+  readyButton: { minWidth: 48, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 2 },
+  readyIcon: { width: 24, height: 24, flexShrink: 0 },
+  badge: { borderRadius: 999, minHeight: 22, flexShrink: 0, paddingVertical: 2, justifyContent: "center", alignItems: "center", backgroundColor: colors.terraMuted },
   badgeLabel: { fontFamily: "DMSansMedium", fontSize: 13, color: colors.ink },
   avatar: { minWidth: 30, minHeight: 30, padding: 4, borderRadius: 20, justifyContent: "center", alignItems: "center", backgroundColor: colors.gold },
   initials: { color: colors.ink, fontFamily: "DMSans", fontSize: 11 },

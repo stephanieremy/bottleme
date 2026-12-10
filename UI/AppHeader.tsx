@@ -14,7 +14,8 @@ export default function AppHeader({ title, onBack, children }: {
   const wineMaturity = useContext(WineMaturityContext);
   const count = wineMaturity?.wines.length ?? 0;
   const showCount = count > 0 && !wineMaturity?.error;
-  const badgeWidth = count > 99 ? 44 : count > 9 ? 32 : 24;
+  const badgeWidth = count > 99 ? 40 : count > 9 ? 30 : 22;
+  const readyButtonWidth = showCount ? Math.max(48, badgeWidth + 20) : 48;
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.header}>
       <View style={styles.brandRow}>
@@ -27,7 +28,7 @@ export default function AppHeader({ title, onBack, children }: {
               accessibilityLabel={showCount ? `Prêts à boire, ${count} ${count === 1 ? "vin" : "vins"}` : "Prêts à boire"}
               onPress={wineMaturity.open}
               activeOpacity={0.75}
-              style={styles.readyButton}
+              style={[styles.readyButton, { width: readyButtonWidth }]}
             >
               <Image source={require("../assets/ready-to-drink-bottle.png")} style={styles.readyIcon} resizeMode="contain" accessible={false} />
               {showCount && (
@@ -60,9 +61,15 @@ const styles = StyleSheet.create({
   logo: { width: 34, height: 34, borderRadius: 17 },
   brand: { flex: 1, color: colors.bgAlt, fontFamily: "CormorantGaramond", fontSize: 25 },
   decorations: { flexDirection: "row", alignItems: "center", flexShrink: 0, gap: 4 },
-  readyButton: { minWidth: 48, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 2 },
-  readyIcon: { width: 24, height: 24, flexShrink: 0 },
-  badge: { borderRadius: 999, minHeight: 22, flexShrink: 0, paddingVertical: 2, justifyContent: "center", alignItems: "center", backgroundColor: colors.terraMuted },
+  readyButton: {
+    position: "relative", minHeight: 48, flexShrink: 0, alignItems: "flex-start", justifyContent: "center",
+    paddingLeft: 4,
+  },
+  readyIcon: { width: 24, height: 24 },
+  badge: {
+    position: "absolute", top: 2, right: 0, borderRadius: 999, minHeight: 22, paddingVertical: 2,
+    justifyContent: "center", alignItems: "center", backgroundColor: colors.terraMuted,
+  },
   badgeLabel: { fontFamily: "DMSansMedium", fontSize: 13, color: colors.ink },
   avatar: { minWidth: 30, minHeight: 30, padding: 4, borderRadius: 20, justifyContent: "center", alignItems: "center", backgroundColor: colors.gold },
   initials: { color: colors.ink, fontFamily: "DMSans", fontSize: 11 },
